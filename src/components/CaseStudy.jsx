@@ -218,11 +218,21 @@ function CaseBody({ cs }) {
 
   const cierre = [cs.learnings && { t: l.learned, v: cs.learnings }].filter(Boolean);
 
+  // Un bloque con epígrafe y botón pero sin una línea visible se lee como un
+  // hueco. Si el grupo no trae resumen propio, la primera pieza del detalle
+  // sale a la vista; y cuando era la única, presta además su título, porque
+  // "Resultado" sobre una lista de aprendizajes no describe lo que hay.
+  const grupo = (k, resumen, fondo) => {
+    if (resumen || !fondo.length) return { k, resumen, fondo };
+    const [primera, ...resto] = fondo;
+    return { k: resto.length ? k : primera.t, visible: primera, fondo: resto };
+  };
+
   const grupos = [
-    { k: l.built, resumen: cs.overview, fondo: construido },
+    grupo(l.built, cs.overview, construido),
     { k: l.technical, stack: cs.tech, fondo: tecnico },
-    { k: l.result, resumen: cs.result, fondo: cierre },
-  ].filter((g) => g.resumen || g.stack || g.fondo.length);
+    grupo(l.result, cs.result, cierre),
+  ].filter((g) => g.resumen || g.visible || g.stack || g.fondo.length);
 
   return (
     <div className="cs2-body">
@@ -241,6 +251,9 @@ function CaseBody({ cs }) {
               </p>
             )}
             {g.resumen && <p className="cs2-p">{g.resumen}</p>}
+            {g.visible && (Array.isArray(g.visible.v)
+              ? <List items={g.visible.v} accent={g.visible.t === l.built} />
+              : <p className="cs2-p">{g.visible.v}</p>)}
             {g.fondo.length > 0 && (
               <Disclosure name={g.k} className="cs2-more">
                 {g.fondo.map((f) => (
