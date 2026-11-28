@@ -1217,7 +1217,7 @@ export const education = [
 
 export const languages = [
   { id: "es", name: t("Spanish", "Espa\u00f1ol"), level: t("Native", "Nativo"), code: "ES" },
-  { id: "en", name: t("English", "Ingl\u00e9s"), level: t("B2 — Upper intermediate", "B2 — Intermedio alto"), code: "EN" },
+  { id: "en", name: t("English", "Ingl\u00e9s"), level: t("B1 — Intermediate", "B1 — Intermedio"), code: "EN" },
 ];
 
 export const softSkills = [
