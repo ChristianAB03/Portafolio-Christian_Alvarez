@@ -6,10 +6,21 @@
    ============================================================ */
 :root{
   --bx-deep:#101827;      /* fondo principal */
+  --bx-deep-rgb:16,24,39; /* el mismo, en RGB, para modular su alfa */
   --bx-soft:#17233A;      /* plano del monograma */
   --bx-blue:#315FE8;      /* franja de identidad */
-  --bx-electric:#4C7DFF;  /* acentos pequeños y foco */
+  --bx-electric:#4C7DFF;  /* acentos pequeños, foco y relleno del monograma */
   --bx-ice:#BFD4FF;
+  /* Escalón bajo del mismo matiz: el monograma en reposo. La entrada es
+     eléctrica, pero al asentarse el símbolo se enfría a este tono y vuelve a
+     ser arquitectura de fondo (3,2:1 sobre --bx-deep), para que el nombre
+     recupere el primer plano sin que el símbolo pierda el carácter
+     eléctrico. */
+  --bx-mark:#315FE8;
+  /* Escalón más luminoso del mismo matiz que --bx-electric. Es el núcleo de la
+     línea que dibuja el monograma: a 1,6 px tiene que leerse como luz, no como
+     un azul claro apagado. No es un color nuevo de marca, es su punto alto. */
+  --bx-spark:#E6EEFF;
   --bx-white:#F5F7FA;
 
   --bx-display:'Lexend Exa','Lexend',system-ui,sans-serif;
@@ -98,7 +109,7 @@
   position:relative;display:inline-flex;align-items:center;justify-content:center;
   min-width:32px;min-height:44px;padding:0 6px;background:none;border:0;cursor:pointer;
   font-family:var(--bx-text);font-size:12px;font-weight:500;line-height:1;letter-spacing:.14em;
-  color:rgba(191,212,255,.5);transition:color .25s var(--bx-ease);
+  color:rgba(191,212,255,.62);transition:color .25s var(--bx-ease);
 }
 .bx-lang button::after{
   content:"";position:absolute;left:6px;right:calc(6px + .14em);bottom:11px;height:1px;background:var(--bx-electric);
@@ -131,31 +142,78 @@
   display:grid;grid-template-rows:auto 1fr auto;
 }
 
-/* Monograma a escala arquitectónica: sale por la derecha del viewport.
-   --band-* define la franja donde el símbolo aparece en azul. */
+/* Monograma a escala arquitectónica: sale por la derecha del viewport. */
 .bx-hero-mark{
   position:absolute;z-index:0;pointer-events:none;
   top:calc(var(--bx-nav) + 3vh);left:54%;
   height:clamp(520px,92vh,1000px);
-  --band-to:inset(0 36% 0 48%);
-  --band-from:inset(100% 36% 0 48%);
 }
 .bx-layer{position:absolute;inset:0;width:100%;height:100%}
-/* filete de construcción en el borde izquierdo de la franja */
-.bx-hero-line{
-  position:absolute;left:48%;top:0;bottom:-60vh;width:1px;
-  background:rgba(191,212,255,.1);transform-origin:top;animation:bxLine 1.4s var(--bx-ease) .5s both;
-}
-@keyframes bxLine{from{transform:scaleY(0)}to{transform:none}}
 .bx-short{display:none}
-.bx-layer-base{color:var(--bx-soft);transform-origin:30% 50%;animation:bxMark 1.6s var(--bx-ease) both}
-.bx-layer-band{color:var(--bx-blue);clip-path:var(--band-to);animation:bxBand 1.2s var(--bx-ease) .65s both}
+/* La capa base es el ESTADO FINAL y se pinta por defecto. La entrada solo la
+   tapa mientras dura (.is-entering), así que si el JS no llegara a correr el
+   hero se ve entero en vez de quedarse vacío. Ya no lleva animación propia:
+   la coreografía la lleva useHeroEntrance.
 
-@keyframes bxMark{from{opacity:0;transform:scale(1.035)}to{opacity:1;transform:none}}
-@keyframes bxBand{from{clip-path:var(--band-from)}to{clip-path:var(--band-to)}}
+   El monograma es de UN SOLO color. Se usa el eléctrico y no Ice porque Ice a
+   esta escala es un azul claro apagado, y no el azul brillante que la marca
+   necesita; y no el #315FE8 porque el eléctrico tiene más luz sin cambiar de
+   matiz. La C y la A son la misma identidad, no dos piezas. */
+.bx-layer-base{color:var(--bx-electric);transition:color .6s var(--bx-ease)}
+.bx-hero-mark.is-entering .bx-layer-base{opacity:0}
+/* Último compás: el símbolo se enfría de la energía de la entrada al tono de
+   reposo. Es una transición de `color` y no un cambio de capa, así que el
+   enfriamiento se ve en lugar de saltar. */
+.bx-hero-mark:not(.is-entering) .bx-layer-base{color:var(--mark-rest,var(--bx-mark))}
+
+/* Capa de construcción (HeroSegments). Mismo color que la base, para que el
+   relevo entrada → reposo no se vea. */
+.bx-layer-seg{color:var(--bx-electric)}
+
+/* Halo de profundidad detrás del símbolo. Es un degradado radial estático y
+   no un drop-shadow: un filtro sobre una caja de 826×702 px se re-rasteriza
+   en cada fotograma de la entrada. Entra al asentarse, que es el momento de
+   culminación, y nunca se anima mientras hay movimiento. */
+.bx-hero-mark::before{
+  content:"";position:absolute;inset:-14%;pointer-events:none;
+  background:radial-gradient(circle at 46% 50%,rgba(76,125,255,.20),rgba(76,125,255,0) 64%);
+  opacity:0;transition:opacity .6s var(--bx-ease);
+}
+.bx-hero-mark:not(.is-entering)::before{opacity:1}
+
+/* El relleno es el trazado oficial completo: aparece con un fundido en
+   cuanto su letra termina de dibujarse. No se recorta ni se transforma, así
+   que no puede producir cantos, huecos ni puntas deformadas. */
+.bx-seg-fill{fill:currentColor;opacity:0;transition:opacity .42s var(--bx-ease)}
+/* Al asentarse manda la capa base y la de construcción se retira entera. Si
+   siguiera pintando habría doble pintado: dos veces la misma geometría, y la
+   base se enfría mientras la otra se quedaría en el azul de la entrada. En
+   ese instante las dos pintan lo mismo y del mismo color, así que el relevo
+   no se ve. */
+.bx-hero-mark:not(.is-entering) .bx-layer-seg{display:none}
+
+/* La línea luminosa: halo ancho translúcido debajo, núcleo fino y brillante
+   encima. Dos trazos en vez de un filtro, y el mismo recorrido en ambos. */
+.bx-seg-trace{transition:opacity .34s var(--bx-ease)}
+.bx-seg-glow,.bx-seg-pen,.bx-seg-head{
+  fill:none;stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke;
+  transition:stroke-dasharray var(--ms,680ms) var(--bx-ease),stroke-dashoffset var(--ms,680ms) var(--bx-ease);
+}
+/* Grosores al doble: el <clipPath> deja ver solo la mitad interior. */
+.bx-seg-glow{stroke:var(--bx-electric);stroke-width:26;opacity:.4}
+.bx-seg-pen{stroke:var(--bx-spark);stroke-width:5}
+/* La cabeza: el punto de luz que va abriendo el recorrido. */
+.bx-seg-head{stroke:#fff;stroke-width:9;transition:stroke-dashoffset var(--ms,680ms) var(--bx-ease),opacity .22s linear}
+
+/* Cesión: el visitante interactuó, todo reencamina al estado final. */
+.bx-hero-mark.is-ceding .bx-seg-fill,.bx-hero-mark.is-ceding .bx-seg-glow,.bx-hero-mark.is-ceding .bx-seg-pen,.bx-hero-mark.is-ceding .bx-seg-head{transition-duration:280ms}
+.bx-hero-mark.is-ceding .bx-seg-trace{transition-duration:220ms}
 
 /* entrada del texto, escalonada por --i */
-.bx-in{animation:bxIn .9s var(--bx-ease) both;animation-delay:calc(.2s + var(--i,0) * .09s)}
+/* La copy no espera al logo: arranca a los 150 ms y el nombre queda sólido
+   antes de que el símbolo termine de montarse. Es lo que separa una
+   presentación de una pantalla de carga. */
+.bx-in{animation:bxIn .55s var(--bx-ease) both;animation-delay:calc(.15s + var(--i,0) * .07s)}
 @keyframes bxIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 
 .bx-eyebrow,.bx-hero-copy,.bx-loc{position:relative;z-index:1}
@@ -193,7 +251,6 @@
 
 /* ---------- tablet: el monograma baja de escala y el texto se apoya abajo ---------- */
 @media (max-width:1023px){
-  .bx-hero-mark{left:34%;top:calc(var(--bx-nav) + 2vh);height:clamp(420px,64vh,760px)}
   .bx-hero-copy{max-width:min(40rem,72vw)}
   .bx-name{font-size:clamp(56px,9vw,88px)}
 }
@@ -214,15 +271,10 @@
   }
 
   .bx-hero-in{padding-top:calc(var(--bx-nav) + 24px)}
-  /* El símbolo ocupa la mitad superior y sale por la derecha;
-     la franja azul pasa a ser horizontal. */
+  /* El símbolo ocupa la mitad superior y sale por la derecha. */
   .bx-hero-mark{
     left:14vw;top:calc(var(--bx-nav) + 20px);height:auto;width:108vw;
-    --band-to:inset(18% 0 66% 0);
-    --band-from:inset(18% 100% 66% 0);
   }
-  .bx-hero-line{left:-60vw;right:-60vw;top:18%;bottom:auto;width:auto;height:1px;transform-origin:left;animation-name:bxLineX}
-  @keyframes bxLineX{from{transform:scaleX(0)}to{transform:none}}
   .bx-long{display:none}
   .bx-short{display:inline}
   .bx-hero-copy{max-width:none;padding-bottom:32px}
@@ -239,7 +291,7 @@
 }
 
 @media (prefers-reduced-motion:reduce){
-  .bx-in,.bx-layer,.bx-hero-line{animation:none}
+  .bx-in,.bx-layer{animation:none}
   .bx-links a::after,.bx-logo,.bx-nav{transition:none}
   .bx-lang button,.bx-lang button::after{transition:none}
   .bx-lang-fade main,.bx-lang-fade .vw,.bx-lang-fade .cs2-scroll,.bx-lang-fade .bx-links,.bx-lang-fade .bx-menu nav{animation:none}
@@ -261,7 +313,7 @@
   /* distancia desde el contenedor hasta el borde del viewport */
   --bleed:max(var(--bx-pad), calc((100vw - var(--bx-maxw)) / 2 + var(--bx-pad)));
   position:relative;overflow:hidden;overflow:clip;
-  background:var(--bx-deep);color:var(--bx-white);font-family:var(--bx-text);
+  color:var(--bx-white);font-family:var(--bx-text);
 }
 .sw-in{
   position:relative;max-width:var(--bx-maxw);margin:0 auto;
@@ -518,7 +570,7 @@
 /* ============================================================
    CASE STUDY — vista del caso (se abre como expansión de la pieza)
    ============================================================ */
-.cs2{position:fixed;inset:0;z-index:80;background:var(--bx-deep);color:var(--bx-white);font-family:var(--bx-text)}
+.cs2{position:fixed;inset:0;z-index:80;color:var(--bx-white);font-family:var(--bx-text)}
 .cs2-scroll{position:absolute;inset:0;overflow-y:auto;overscroll-behavior:contain}
 .cs2-bar{position:sticky;top:0;z-index:5;background:rgba(16,24,39,.96);border-bottom:1px solid rgba(191,212,255,.08)}
 .cs2-bar-in{
@@ -536,13 +588,15 @@
 .cs2-close:focus-visible,.cs2-next-btn:focus-visible{outline:1px solid var(--bx-electric);outline-offset:4px;border-radius:2px}
 
 .cs2-in{max-width:var(--bx-maxw);margin:0 auto;padding:clamp(24px,3vw,40px) var(--bx-pad) clamp(104px,10vw,168px)}
-.cs2-hero{margin:0;width:100%;aspect-ratio:16 / 9;max-height:70vh;overflow:hidden;background:var(--bx-soft)}
+/* Banda, no pantallazo. Ocupaba 630 px repitiendo lo que el recorrido enseña
+   justo debajo y entero; como apertura basta con la franja de marca. */
+.cs2-hero{margin:0;width:100%;aspect-ratio:16 / 9;max-height:clamp(200px,32vh,320px);overflow:hidden;background:var(--bx-soft)}
 .cs2-hero img,.cs2-expander img{display:block;width:100%;height:100%;object-fit:cover}
 .cs2-expander{position:fixed;z-index:6;overflow:hidden;background:var(--bx-soft)}
 
 .cs2-head{
-  margin-top:clamp(40px,5vw,72px);
-  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--sw-gap,24px);row-gap:40px;
+  margin-top:clamp(28px,3.4vw,48px);
+  display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--sw-gap,24px);row-gap:28px;
 }
 .cs2-title-block{grid-column:1 / 8}
 .cs2-side{grid-column:9 / -1;padding-top:8px}
@@ -558,15 +612,21 @@
 .cs2-body{margin-top:clamp(72px,9vw,128px);border-top:1px solid rgba(191,212,255,.1)}
 .cs2-block{
   display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:var(--sw-gap,24px);
-  padding-block:clamp(40px,5vw,64px);border-bottom:1px solid rgba(191,212,255,.06);
+  /* El aire entre bloques era de hasta 128 px por bloque y, con siete, sumaba
+     casi una pantalla entera de nada. Sigue habiendo respiro; menos ceremonia. */
+  padding-block:clamp(26px,3.2vw,44px);border-bottom:1px solid rgba(191,212,255,.06);
 }
 .cs2-k{
   grid-column:1 / 4;padding-top:.45em;
   font-size:11px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:rgba(191,212,255,.62);
 }
 .cs2-content{grid-column:4 / 11}
-.cs2-p{max-width:62ch;font-size:16.5px;font-weight:300;line-height:1.75;color:rgba(191,212,255,.86)}
+.cs2-p{max-width:62ch;font-size:16px;font-weight:300;line-height:1.68;color:rgba(191,212,255,.86)}
 .cs2-p + .cs2-p{margin-top:18px}
+/* El pliegue: el detalle fino sigue entero, pero no obliga a recorrerlo. */
+.cs2-fold + .cs2-fold{margin-top:clamp(22px,2.4vw,32px)}
+.cs2-more .dsc-btn{margin-top:0}
+
 .cs2-stack{
   font-family:var(--bx-display);font-weight:300;
   font-size:clamp(19px,1.9vw,26px);line-height:1.5;letter-spacing:-.02em;color:var(--bx-white);
@@ -609,7 +669,175 @@
   .cs2-flow li{font-size:14px}
 }
 
+/* ---------- recorrido visual: pista horizontal ----------
+   El desplazamiento lo lleva el navegador (scroll-snap), no un cambio hecho
+   a mano: así el gesto táctil, el trackpad y la inercia funcionan solos y la
+   transición se siente natural. Las capturas no comparten forma —conviven
+   1.80 y 0.46—, así que cada una se dibuja con su proporción real dentro de
+   una diapositiva de alto común: ni deformada, ni recortada, ni de miniatura. */
+.gal{
+  --g-h:clamp(240px,56vh,560px);
+  --g-pad:clamp(10px,1.3vw,18px);
+  --g-inner:calc(var(--g-h) - var(--g-pad) * 2);
+  --g-gap:clamp(16px,2vw,26px);
+}
+.gal-stage{position:relative}
+.gal-track{
+  display:flex;overflow-x:auto;overscroll-behavior-x:contain;
+  scroll-snap-type:x mandatory;scrollbar-width:none;-ms-overflow-style:none;
+  background:linear-gradient(180deg,rgba(23,35,58,.5),rgba(16,24,39,.62));
+  border:1px solid rgba(118,160,255,.1);
+}
+.gal-track::-webkit-scrollbar{display:none}
+.gal-track:focus-visible{outline:1px solid var(--bx-electric);outline-offset:3px}
+.gal-slide{
+  /* sin `scroll-snap-stop:always`: obliga a parar en cada punto y haría que
+     los puntos del índice no pudieran saltar más de una captura */
+  flex:0 0 100%;scroll-snap-align:center;
+  margin:0;padding:var(--g-pad);height:var(--g-h);
+  display:flex;align-items:center;justify-content:center;
+}
+/* el botón ES el marco: su caja tiene la proporción de la captura, de modo
+   que no queda franja muerta dentro ni hace falta recortar nada */
+.gal-open{
+  display:block;padding:0;border:0;background:none;cursor:zoom-in;
+  width:min(100%, calc(var(--ar) * var(--g-inner)));
+  max-height:100%;aspect-ratio:var(--ar);
+  box-shadow:0 18px 44px rgba(4,8,18,.5);
+  transition:box-shadow .25s var(--bx-ease);
+}
+.gal-open:hover,.gal-open:focus-visible{box-shadow:0 22px 56px rgba(4,8,18,.62)}
+.gal-open:focus-visible{outline:1px solid var(--bx-electric);outline-offset:4px}
+.gal-open img{display:block;width:100%;height:100%;object-fit:contain}
+
+/* Flechas sin recuadro, sobre el propio escenario. */
+.gal-arr{
+  position:absolute;top:50%;margin-top:-22px;z-index:2;
+  display:grid;place-items:center;width:44px;height:44px;
+  background:none;border:0;cursor:pointer;color:rgba(191,212,255,.45);
+  transition:color .2s var(--bx-ease);
+}
+.gal-arr:hover,.gal-arr:focus-visible{color:var(--bx-white)}
+.gal-arr:focus-visible{outline:1px solid var(--bx-electric);outline-offset:2px}
+.gal-arr svg{width:20px;height:20px}
+.gal-prev{left:calc(var(--g-pad) * -1 - 26px)}
+.gal-prev svg{transform:scaleX(-1)}
+.gal-next{right:calc(var(--g-pad) * -1 - 26px)}
+
+/* Pie: la ficha de la captura a la izquierda, el recuento a la derecha. */
+.gal-foot{
+  display:flex;align-items:flex-end;justify-content:space-between;
+  gap:clamp(18px,3vw,40px);margin-top:var(--g-gap);
+}
+.gal-cap{min-width:0;animation:galEntra .35s var(--bx-ease) both}
+@keyframes galEntra{from{opacity:0}to{opacity:1}}
+.gal-k{font-size:10.5px;font-weight:500;letter-spacing:.2em;text-transform:uppercase;color:var(--bx-electric)}
+.gal-t{
+  margin-top:10px;font-family:var(--bx-display);font-weight:330;
+  font-size:clamp(17px,1.4vw,21px);letter-spacing:-.025em;line-height:1.2;color:var(--bx-white);
+}
+.gal-d{margin-top:8px;max-width:54ch;font-size:clamp(13px,.95vw,14.5px);font-weight:300;line-height:1.65;color:rgba(191,212,255,.72)}
+
+.gal-ix{flex:none;display:flex;align-items:center;gap:clamp(10px,1.4vw,18px)}
+.gal-n{font-size:11px;font-weight:500;letter-spacing:.16em;color:rgba(191,212,255,.5)}
+.gal-n span{color:var(--bx-white)}
+.gal-n i{font-style:normal;margin:0 4px}
+/* Puntos: 4 px de señal con 22 px de objetivo táctil alrededor. */
+.gal-dots{display:flex;gap:2px;list-style:none;margin:0;padding:0}
+.gal-dots button{
+  display:grid;place-items:center;width:22px;height:22px;
+  padding:0;border:0;background:none;cursor:pointer;
+}
+.gal-dots button::before{
+  content:"";width:4px;height:4px;border-radius:50%;
+  background:rgba(118,160,255,.32);transition:background-color .2s var(--bx-ease),transform .2s var(--bx-ease);
+}
+.gal-dots button:hover::before{background:rgba(118,160,255,.7)}
+.gal-dots button.is-on::before{background:var(--bx-electric);transform:scale(1.5)}
+.gal-dots button:focus-visible{outline:1px solid var(--bx-electric);outline-offset:-2px}
+
+/* ---------- visor a pantalla completa ----------
+   Para leer de cerca un panel administrativo: ajustado a la ventana al abrir
+   y al 100 % de la captura al pulsarlo. Por encima de la ficha (z-index 80). */
+.galv{
+  position:fixed;inset:0;z-index:95;
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  /* opaco: con un 3 % de transparencia el titular de la ficha se traslucía
+     por detrás de la captura y distraía justo de lo que se quiere mirar */
+  background:#050912;color:var(--bx-white);
+  animation:galEntra .2s var(--bx-ease) both;
+}
+.galv-top{
+  display:flex;align-items:center;gap:clamp(12px,2vw,24px);
+  padding:clamp(14px,2vh,22px) var(--bx-pad);
+  border-bottom:1px solid rgba(118,160,255,.1);
+}
+.galv-n{flex:none;font-size:11px;font-weight:500;letter-spacing:.16em;color:rgba(191,212,255,.5)}
+.galv-n span{color:var(--bx-white)}
+.galv-n i{font-style:normal;margin:0 4px}
+.galv-t{
+  flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-family:var(--bx-display);font-weight:330;font-size:clamp(14px,1.2vw,18px);letter-spacing:-.02em;
+}
+.galv-x{
+  flex:none;min-height:44px;padding:0 4px;background:none;border:0;cursor:pointer;
+  font-family:var(--bx-text);font-size:11.5px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;
+  color:rgba(191,212,255,.76);transition:color .2s var(--bx-ease);
+}
+.galv-x:hover,.galv-x:focus-visible{color:var(--bx-white)}
+/* La caja recorta; lo que se mueve y se escala es la figura, con transform:
+   sin reflujo por fotograma. `touch-action:none` deja el pellizco y el
+   arrastre en nuestras manos —si no, el navegador se los queda y el visor
+   acaba desplazándose solo—. */
+.galv-box{
+  display:grid;place-items:center;overflow:hidden;
+  padding:clamp(14px,2.4vw,34px);cursor:zoom-in;touch-action:none;
+}
+.galv-box.is-zoom{cursor:grab}
+.galv-box.is-zoom:active{cursor:grabbing}
+.galv-fig{margin:0;will-change:transform}
+.galv-fig img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;user-select:none}
+
+/* Controles de zoom: dos signos y el porcentaje, que además reinicia. */
+.galv-zoom{display:flex;align-items:center;gap:2px}
+.galv-zoom button{
+  display:grid;place-items:center;min-width:44px;height:44px;
+  background:none;border:0;cursor:pointer;color:rgba(191,212,255,.72);
+  font-family:var(--bx-text);font-size:11px;font-weight:500;letter-spacing:.1em;
+  transition:color .2s var(--bx-ease);
+}
+.galv-zoom button:hover:not(:disabled),.galv-zoom button:focus-visible{color:var(--bx-white)}
+.galv-zoom button:disabled{opacity:.3;cursor:default}
+.galv-zoom button:focus-visible{outline:1px solid var(--bx-electric);outline-offset:2px}
+.galv-zoom svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.galv-pct{min-width:58px;font-variant-numeric:tabular-nums}
+.galv-nav{
+  position:relative;display:flex;align-items:center;justify-content:center;
+  padding:clamp(10px,1.6vh,18px) var(--bx-pad);border-top:1px solid rgba(118,160,255,.1);
+}
+.galv-nav .gal-arr{position:static;margin:0}
+.galv-nav{gap:clamp(8px,2vw,28px)}
+
+@media (max-width:899px){
+  /* En una pista horizontal todas las diapositivas comparten altura: es una
+     fila. Así que aquí no se trata de eliminar el hueco —imposible con 1.80 y
+     0.46 en la misma fila— sino de repartirlo: una altura menor deja a la
+     vertical más pequeña pero evita que la apaisada flote en media caja. Para
+     mirar de cerca está el visor, a un toque. */
+  .gal{--g-h:clamp(220px,44vh,340px)}
+  .gal-foot{flex-direction:column;align-items:flex-start;gap:14px}
+  /* las flechas no caben fuera: se apoyan dentro, sobre el canto */
+  .gal-prev{left:-6px}
+  .gal-next{right:-6px}
+  .gal-arr{background:rgba(5,9,18,.5)}
+}
+@media (max-width:639px){
+  .gal-arr{width:46px;height:46px;margin-top:-23px}
+}
+
 @media (prefers-reduced-motion:reduce){
+  .gal-cap,.galv{animation:none}
+  .gal-track{scroll-behavior:auto}
   .sw-zoom,.sw-n i,.pa-l svg,.pa-l::after,.sw-open,.pm dt,.cs2-next-btn svg{transition:none}
   .sw-frame.is-button:hover .sw-zoom,
   .sw-piece:focus-within .sw-frame.is-button .sw-zoom,
@@ -625,7 +853,7 @@
 .ex{
   --ex-gap:clamp(16px,2vw,32px);
   position:relative;overflow:hidden;overflow:clip;
-  background:var(--bx-deep);color:var(--bx-white);font-family:var(--bx-text);
+  color:var(--bx-white);font-family:var(--bx-text);
 }
 .ex-in{
   position:relative;max-width:var(--bx-maxw);margin:0 auto;
@@ -650,11 +878,14 @@
   grid-column:1 / -1;justify-self:center;
   width:clamp(300px,34vw,600px);margin-bottom:clamp(72px,8vw,128px);
 }
-.ex-mark-sym{position:relative;aspect-ratio:427 / 363}
+/* la proporción la pone Experiments desde el SVG oficial (RATIO) */
+.ex-mark-sym{position:relative}
 .ex-mark-sym svg{position:absolute;inset:0;width:100%;height:100%}
 .ex-mark-base{color:var(--bx-soft)}
 /* único acento: la pata derecha de la A en azul */
-.ex-mark-band{position:absolute;inset:0;display:block;color:var(--bx-blue);clip-path:inset(0 0 0 76%)}
+/* acento azul: solo la pata derecha de la A. A partir del 82 % del ancho
+   ya no queda nada de la C, cuya punta termina en x=1057 del viewBox. */
+.ex-mark-band{position:absolute;inset:0;display:block;color:var(--bx-blue);clip-path:inset(0 0 0 82%)}
 
 /* ---------- entradas ---------- */
 .ex-list{list-style:none;display:grid;row-gap:clamp(112px,12vw,184px)}
@@ -821,7 +1052,7 @@
   --xp-gap:clamp(16px,2vw,32px);
   --bleed:max(var(--bx-pad), calc((100vw - var(--bx-maxw)) / 2 + var(--bx-pad)));
   position:relative;overflow:hidden;overflow:clip;
-  background:var(--bx-deep);color:var(--bx-white);font-family:var(--bx-text);
+  color:var(--bx-white);font-family:var(--bx-text);
 }
 .xp-in{max-width:var(--bx-maxw);margin:0 auto;padding:clamp(40px,6vw,96px) var(--bx-pad) clamp(140px,15vw,224px)}
 .xp-head{
@@ -1120,7 +1351,7 @@
 }
 
 /* ---------- final de la página: la experiencia continúa ---------- */
-.cn{background:var(--bx-deep);color:var(--bx-white);font-family:var(--bx-text);border-top:1px solid rgba(191,212,255,.08)}
+.cn{color:var(--bx-white);font-family:var(--bx-text);border-top:1px solid rgba(191,212,255,.08)}
 .cn-in{
   max-width:var(--bx-maxw);margin:0 auto;padding:clamp(48px,6vw,88px) var(--bx-pad) clamp(56px,7vw,104px);
   display:flex;flex-wrap:wrap;align-items:baseline;gap:12px clamp(32px,5vw,72px);
@@ -1150,7 +1381,9 @@
   .abt-intro{display:none}
   .abt-intro-short{display:block;margin-top:24px}
   .abt-fact-2{display:none}
-  .ctc-title{font-size:clamp(40px,12vw,56px)}
+  /* "Construyamos" mide 12 caracteres: a 12vw se salía 6 px por el canto
+     derecho en 390 px. 10.6vw lo deja dentro con el margen de la página. */
+  .ctc-title{font-size:clamp(34px,10.6vw,56px)}
   /* en móvil el email usa Lexend normal (más estrecha): cabe en una línea con su flecha */
   .ctc-email{flex-wrap:nowrap}
   .ctc-email-k{display:none}
@@ -1166,22 +1399,47 @@
 
 /* ============================================================
    MONOGRAMA DEL HERO — definitivo
-   Escritorio/tablet: escala arquitectónica acotada con franja azul.
+   Escritorio/tablet: escala arquitectónica acotada, símbolo de un solo tono
+   en el azul de marca (ver .bx-layer-base).
    Móvil: bloque propio Soft Navy con el símbolo completo en Ice.
    Mismo SVG; solo cambian escala, posición, capas y color.
    ============================================================ */
-
-/* entrada: el símbolo se revela con máscara, luego el acento azul */
-.bx-layer-base{animation:bxReveal .7s var(--bx-ease) .1s both;transform-origin:center}
-.bx-layer-band{animation:bxBand .5s var(--bx-ease) .6s both}
-@keyframes bxReveal{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 
 .bx-hero-plane{display:none}
 
 /* no crece sin límite en monitores grandes */
 .bx-hero .bx-hero-mark{
+  --mark-h:clamp(440px,78vh,760px);
+  /* el ancho sale del aspect-ratio; --mark-ar lo pone BrandHero desde el SVG
+     oficial, así que la proporción tiene una sola fuente de verdad */
+  --mark-w:calc(var(--mark-h) * var(--mark-ar));
   left:52%;top:calc(var(--bx-nav) + 4vh);
-  height:clamp(440px,78vh,760px);
+  height:var(--mark-h);
+}
+
+/* ENCUADRE. El símbolo sangra por la derecha, pero el corte no puede caer
+   donde toque: anclado por la izquierda, la fracción visible cambia con el
+   ancho de la ventana y el tajo cae a media pata de la A. Anclándolo por la
+   derecha la fracción es fija: se ve el 80,8 % del símbolo, es decir hasta
+   x=345 del viewBox, que es el vértice donde arranca el pie derecho de la A
+   (medido sobre el trazado oficial). La C entera cabe —termina en x=335— y el
+   corte se lee como decisión. Por encima de --bx-maxw el margen lateral crece
+   y el símbolo acaba entrando completo, que es como se comportaba ya. */
+@media (min-width:640px){
+  .bx-hero .bx-hero-mark{
+    left:auto;
+    /* el desplazamiento se mide desde la caja de relleno del contenedor,
+       que ya llega al borde del hero: no hay que sumarle el padding */
+    right:calc(var(--mark-w) * -.185);
+  }
+}
+/* Tablet: con la escala de escritorio solo entraba el 41 % del símbolo —un
+   arco azul que no se lee como CA—, porque la regla de tablet que existía
+   nunca llegaba a aplicarse: `.bx-hero-mark` (0,1,0) pierde contra
+   `.bx-hero .bx-hero-mark` (0,2,0) aunque esté dentro de una media query.
+   Bajando la altura, el mismo recorte del 81 % cabe sin invadir el texto. */
+@media (min-width:640px) and (max-width:1023px){
+  .bx-hero .bx-hero-mark{--mark-h:clamp(300px,38vh,440px)}
 }
 
 /* móvil: el plano ocupa el ancho útil y el símbolo se centra dentro (~58%) */
@@ -1194,18 +1452,715 @@
     display:block;position:absolute;z-index:0;
     left:var(--bx-pad);right:var(--bx-pad);top:var(--pt);height:var(--ph);
     background:var(--bx-soft);
-    animation:bxPlane .7s var(--bx-ease) both;
+    animation:bxPlane .5s var(--bx-ease) both;
   }
   .bx-hero .bx-hero-mark{
     left:50%;top:calc(var(--pt) + var(--ph) / 2);translate:-50% -50%;
     height:auto;width:min(58vw,250px);
   }
-  .bx-hero .bx-hero-line,.bx-hero .bx-layer-band{display:none}
-  .bx-hero .bx-layer-base{color:var(--bx-ice);animation:bxSettle .7s var(--bx-ease) .3s both}
+  /* El símbolo usa el mismo azul eléctrico que en escritorio: una sola
+     identidad en todos los tamaños. Sobre el plano Soft Navy da 4,4:1, de
+     sobra para un elemento gráfico. */
+  .bx-hero .bx-layer-base,.bx-hero .bx-layer-seg{color:var(--bx-electric)}
+  /* Dentro del plano el símbolo no es fondo, es la pieza: no se enfría, o
+     quedaría a 1,9:1 sobre el Soft Navy y se emborronaría. */
+  .bx-hero .bx-hero-mark{--mark-rest:var(--bx-electric)}
+  /* El halo no entra: dentro del plano competiría con su borde. */
+  .bx-hero .bx-hero-mark::before{display:none}
 }
 @keyframes bxPlane{from{opacity:0;clip-path:inset(0 0 100% 0)}to{opacity:1;clip-path:inset(0)}}
-@keyframes bxSettle{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 
 @media (prefers-reduced-motion:reduce){
-  .bx-layer-base,.bx-layer-band,.bx-hero .bx-hero-plane{animation:none}
+  .bx-hero .bx-hero-plane{animation:none}
+  /* La entrada no corre con reduced-motion: useHeroEntrance arranca asentado.
+     Aun así la capa de construcción se retira del todo, porque index.css mata
+     las transiciones con !important y una máscara sin transición se quedaría
+     cerrada, es decir con el símbolo invisible. La capa base, que es el
+     estado final, basta por sí sola. */
+  .bx-layer-seg{display:none}
+  .bx-hero-mark.is-entering .bx-layer-base{opacity:1}
+}
+
+/* ============================================================
+   PORTADA — una pantalla, sin scroll. El monograma es el menú.
+   ============================================================ */
+.hm{
+  height:100vh;height:100dvh;overflow:hidden;
+  display:grid;grid-template-rows:auto 1fr auto;
+  background:var(--bx-deep);color:var(--bx-white);font-family:var(--bx-text);
+}
+
+/* ---------- barra ---------- */
+.hm-bar{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  padding:16px var(--bx-pad);
+}
+.hm-brand{display:flex;align-items:center;min-height:44px;color:var(--bx-electric)}
+.hm-brand .mg{width:38px;flex:none;transition:color .2s ease}
+.hm-brand:hover .mg{color:var(--bx-spark)}
+.hm-bar-end{display:flex;align-items:center;gap:clamp(12px,2vw,28px)}
+.hm-contact{
+  display:inline-flex;align-items:center;gap:9px;min-height:40px;padding:0 18px;
+  border:1px solid rgba(118,160,255,.34);border-radius:999px;
+  font-size:13px;font-weight:500;color:var(--bx-white);
+  transition:border-color .25s var(--bx-ease),background-color .25s var(--bx-ease);
+}
+.hm-contact svg{width:15px;height:15px;flex:none}
+.hm-bar a:focus-visible,.hm-contact:focus-visible{outline:1px solid var(--bx-electric);outline-offset:4px;border-radius:999px}
+
+/* ---------- cuerpo: texto y monograma ---------- */
+.hm-body{
+  min-height:0;display:grid;grid-template-columns:minmax(300px,36%) 1fr;
+  align-items:center;gap:clamp(12px,2vw,36px);padding:0 var(--bx-pad);
+}
+/* el nombre se mide contra su columna, no contra la ventana */
+.hm-copy{container-type:inline-size}
+/* "Christian Camilo" en una línea y el apellido debajo: el tamaño se limita
+   a lo que admite la columna, no al alto de la ventana. */
+.hm-name{
+  font-family:var(--bx-display);font-weight:330;
+  /* 10.2cqw es el tope al que "Christian Camilo" todavía cabe de una línea
+     en la columna, ya con el peso 330: así la columna puede estrecharse a
+     favor del símbolo sin que el nombre se desborde. */
+  font-size:clamp(28px,min(3.7vw, 10.2cqw),54px);line-height:1.04;letter-spacing:-.04em;
+}
+.hm-name span{display:block;white-space:nowrap}
+.hm-name-2{color:var(--bx-ice)}
+/* En blanco puro el rol se leía como una segunda línea del nombre. En hielo
+   la portada tiene tres escalones de verdad: nombre, posicionamiento y nota. */
+.hm-role{
+  margin-top:clamp(16px,2.2vh,26px);
+  font-size:clamp(16px,1.55vw,23px);font-weight:500;letter-spacing:-.005em;
+  color:var(--bx-ice);
+}
+.hm-statement{
+  margin-top:clamp(12px,1.8vh,20px);max-width:33ch;padding-left:16px;
+  border-left:1px solid rgba(118,160,255,.26);
+  font-size:clamp(13.5px,1.05vw,16px);font-weight:300;line-height:1.72;
+  color:rgba(191,212,255,.72);
+}
+
+/* ---------- el monograma navegable ---------- */
+.mn{flex:1 1 auto;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;container-type:size}
+/* El escenario lleva la proporción del viewBox, así que su caja ES el dibujo:
+   sin franjas muertas que descoloquen las etiquetas. El símbolo entero tiene
+   que caber —una zona fuera de pantalla sería un destino inalcanzable—, por
+   eso se limita por los dos lados. */
+/* La caja más grande con la proporción del viewBox que cabe en el hueco:
+   manda el lado que limite. Con `aspect-ratio` y una altura al 100 %, el
+   `max-width` no llegaba a recortar y el símbolo se salía por la derecha. */
+.mn-stage{
+  position:relative;
+  height:min(100cqh, calc(100cqw / var(--ar)));
+  aspect-ratio:var(--ar);
+  /* las etiquetas se miden contra el símbolo, no contra la ventana: a igual
+     ventana el monograma puede ser muy distinto de tamaño */
+  container-type:size;
+}
+/* overflow visible por el halo de la C: su trazado llega casi al canto del
+   viewBox —4 unidades— y el resplandor se cortaba en seco contra el borde.
+   No afecta a la maqueta: un filtro no ocupa caja, y .hm recorta la página. */
+.mn-svg{display:block;width:100%;height:100%;overflow:visible;position:relative}
+/* La capa estática ocupa exactamente la misma caja y se queda por detrás.
+   `will-change:transform` aquí no anticipa ninguna transformación: es la
+   forma de pedirle al compositor una capa propia para ella, que es justo el
+   objetivo —que el repintado del hover deje de rasterizar otra vez su
+   desenfoque y su sombra—. Es un único elemento y por esa razón concreta,
+   no una promoción preventiva. */
+.mn-back{position:absolute;inset:0;pointer-events:none;will-change:transform}
+/* Halo ambiental: separa la pieza del fondo sin iluminar la pantalla. Va en
+   un pseudo-elemento por detrás —ambos posicionados, y el orden del DOM lo
+   deja debajo del SVG—, no ocupa caja y no puede generar scroll. */
+.mn-stage::before{
+  content:"";position:absolute;inset:-14% -10%;pointer-events:none;
+  background:radial-gradient(60% 52% at 52% 46%,rgba(58,112,255,.17),rgba(58,112,255,.06) 48%,transparent 72%);
+}
+
+/* ---------- materia: volumen, canto y reflejo ----------
+   Todo reutiliza los dos trazados oficiales; no hay geometría nueva ni un
+   solo path redibujado. El desplazamiento de la extrusión va en unidades del
+   viewBox, así que escala con el símbolo y no se despega en ningún tamaño. */
+/* Grosor de chapa, más la sombra ambiental que la asienta sobre el fondo:
+   un solo filtro, en la capa que ya va por detrás de todo. */
+.mn-extrude{transform:translate(12px,15px);transform-box:view-box;filter:drop-shadow(0 10px 16px rgba(5,9,20,.6))}
+/* El canto vive siempre, no solo al señalar: es el borde del material. Al
+   señalar sube a pleno, así la zona activa gana filo sin perder volumen. */
+.mn-bevel{fill:none;opacity:1}
+/* La veladura sube un punto al señalar. Sin transición: es un salto del 10 %
+   que el ojo no ve como salto, y evita repintar una capa más durante toda la
+   animación. El bisel ya no lleva transición porque su opacidad no cambia:
+   declararla solo añadía trabajo por fotograma. */
+.mn-sheen{opacity:.9}
+.mn-zone:hover .mn-sheen,.mn-zone:focus-visible .mn-sheen{opacity:1}
+/* Reflejo: una sola pasada de desenfoque, sin animación y sin eventos. */
+.mn-mirror{pointer-events:none;filter:blur(2.4px);opacity:.72}
+/* La C es identidad, no navega: plata apagada, presente sin competir con el
+   nombre. La A va en azul de marca y se enciende al eléctrico en hover. */
+/* La C: azul metálico frío. El degradado y el filo viven en el SVG (ver
+   MonogramNav); aquí solo queda el halo, que es lo único que no puede
+   expresarse con un trazado recortado. Muy corto y muy tenue: a más radio
+   deja de leerse como filo encendido y empieza a leerse como desenfoque. */
+.mn-c{filter:drop-shadow(0 0 9px rgba(76,125,255,.17))}
+.mn-c-rim{stroke-width:7}
+/* Por debajo de 600 px de símbolo la pista deja de ser proporcional y no
+   cabe: mismo criterio que en el brazo, icono y título y nada más. */
+@container (max-width:600px){
+  .mn-label i{display:none}
+}
+
+.mn-zone{cursor:pointer}
+/* ESTADOS. Todo en CSS: con estado de React, al cruzar de una banda a otra
+   llegaba un fotograma con nadie señalado —salida de A antes que entrada en
+   B— y las cuatro opacidades arrancaban el viaje de vuelta. De ahí la
+   sensación de retardo y de colores cruzados. `:has` sigue siendo cierto
+   durante todo el recorrido, así que no hay ese hueco, y al ser transiciones
+   (no keyframes) se reorientan desde el valor actual si se interrumpen.
+   120 ms: por debajo de ese umbral el cambio no se lee como respuesta.
+
+   La zona señalada NO cambia su azul de relleno: aclararla al eléctrico
+   dejaba su etiqueta en 3,44:1, por debajo de AA. Destaca porque se enciende
+   su luz localizada y porque las otras tres ceden. */
+/* Sin `fill` aquí: el relleno lo pone el atributo de cada banda, que apunta
+   al gradiente de su panel. Una declaración CSS gana al atributo de
+   presentación, así que mientras estuvo esta regla el material no se veía. */
+/* VELOCIDAD DE RESPUESTA.
+   La salida vive en la regla base y la entrada la acorta en la regla de
+   estado: así el encendido es más rápido que el apagado y, al cruzar de una
+   banda a otra, el relevo no deja un tramo largo con las dos a medias.
+   Curva de salida muy pronunciada: el 80 % del cambio ocurre en el primer
+   tercio del tiempo, que es lo que se percibe como instantáneo. */
+.mn-stage{--mn-ease:cubic-bezier(.16,1,.3,1);--mn-in:80ms;--mn-out:100ms}
+.mn-a{transition:opacity var(--mn-out) var(--mn-ease) 0s}
+.mn-glow{opacity:0;transition:opacity var(--mn-out) var(--mn-ease) 0s}
+/* Filo luminoso: el realce de la zona activa va en su borde, no en subirle
+   el relleno, que dejaría su etiqueta por debajo de 4,5:1. */
+/* Filo en el eléctrico de la marca, no en blanco: el realce pertenece a la
+   identidad del símbolo. Al ir recortado por la letra solo se ve su mitad
+   interior, de ahí el trazo de 10 unidades. */
+/* Arista: la línea fina y limpia del contorno. Vive al 32 % en reposo —es lo
+   que dibuja el volumen de cada panel— y sube a pleno al señalar. El bisel
+   pone la dirección de la luz; esta línea pone la precisión. */
+.mn-edge{fill:none;stroke:var(--bx-electric);stroke-width:10;opacity:var(--eo,.32);transition:opacity var(--mn-out) var(--mn-ease) 0s}
+.mn-zone:hover .mn-glow,.mn-zone:focus-visible .mn-glow{opacity:1;transition-duration:var(--mn-in)}
+.mn-zone:hover .mn-edge,.mn-zone:focus-visible .mn-edge{opacity:1;transition-duration:var(--mn-in)}
+.mn-stage:has(.mn-zone:hover) .mn-zone:not(:hover) .mn-a,
+.mn-stage:has(.mn-zone:focus-visible) .mn-zone:not(:focus-visible) .mn-a{opacity:.74;transition-duration:var(--mn-in)}
+.mn-label{--lift:1.15cqw;transition:opacity var(--mn-out) var(--mn-ease) 0s,transform var(--mn-out) var(--mn-ease) 0s}
+.mn-stage:has(.mn-svg a:nth-of-type(1):is(:hover,:focus-visible)) .mn-label:not(:nth-child(1)){opacity:.72;transition-duration:var(--mn-in)}
+.mn-stage:has(.mn-svg a:nth-of-type(1):is(:hover,:focus-visible)) .mn-label:nth-child(1):has(i){transform:translateY(calc(var(--lift) * -1));transition-duration:var(--mn-in)}
+.mn-stage:has(.mn-svg a:nth-of-type(1):is(:hover,:focus-visible)) .mn-label:nth-child(1) i{opacity:1;transition-duration:var(--mn-in)}
+.mn-stage:has(.mn-svg a:nth-of-type(2):is(:hover,:focus-visible)) .mn-label:not(:nth-child(2)){opacity:.72;transition-duration:var(--mn-in)}
+.mn-stage:has(.mn-svg a:nth-of-type(2):is(:hover,:focus-visible)) .mn-label:nth-child(2):has(i){transform:translateY(calc(var(--lift) * -1));transition-duration:var(--mn-in)}
+.mn-stage:has(.mn-svg a:nth-of-type(2):is(:hover,:focus-visible)) .mn-label:nth-child(2) i{opacity:1;transition-duration:var(--mn-in)}
+.mn-stage:has(.mn-svg a:nth-of-type(3):is(:hover,:focus-visible)) .mn-label:not(:nth-child(3)){opacity:.72;transition-duration:var(--mn-in)}
+.mn-stage:has(.mn-svg a:nth-of-type(3):is(:hover,:focus-visible)) .mn-label:nth-child(3):has(i){transform:translateY(calc(var(--lift) * -1));transition-duration:var(--mn-in)}
+.mn-stage:has(.mn-svg a:nth-of-type(3):is(:hover,:focus-visible)) .mn-label:nth-child(3) i{opacity:1;transition-duration:var(--mn-in)}
+.mn-stage:has(.mn-svg a:nth-of-type(4):is(:hover,:focus-visible)) .mn-label:not(:nth-child(4)){opacity:.72;transition-duration:var(--mn-in)}
+.mn-stage:has(.mn-svg a:nth-of-type(4):is(:hover,:focus-visible)) .mn-label:nth-child(4):has(i){transform:translateY(calc(var(--lift) * -1));transition-duration:var(--mn-in)}
+.mn-stage:has(.mn-svg a:nth-of-type(4):is(:hover,:focus-visible)) .mn-label:nth-child(4) i{opacity:1;transition-duration:var(--mn-in)}
+.mn-zone:focus-visible{outline:none}
+.mn-zone:focus-visible .mn-a{stroke:var(--bx-spark);stroke-width:7}
+
+/* Etiquetas en HTML sobre el SVG: heredan la tipografía y se traducen. */
+/* La pista solo aparece al señalar la zona: la banda del brazo es estrecha y
+   dos líneas de texto se le salían por los cantos. */
+.mn-labels{position:absolute;inset:0;pointer-events:none}
+.mn-label{
+  position:absolute;translate:-50% -50%;max-width:var(--w);
+  /* en cqw, no en px: con una separación fija la caja de la etiqueta crecía
+     en unidades del viewBox al encoger el símbolo, y el encaje medido en una
+     talla dejaba de valer en otra */
+  display:flex;flex-direction:column;align-items:center;gap:calc(var(--is,1) * .45cqw);
+  text-align:center;color:var(--bx-white);
+}
+/* El cuerpo no puede crecer: lo limita el brazo, que es la banda estrecha, y
+   subirlo sacaba el título en español fuera de la tinta. La legibilidad se
+   gana con peso real —el eje de Lexend llegaba a 500, así que el 600 de aquí
+   no existía— y con un punto más de prosa entre letras. */
+/* El icono baja y el título sube: dentro de la MISMA caja —que la limita el
+   brazo— el título pasa a mandar y el icono queda como marca. Interlínea
+   ajustada a 1.35 para recuperar ahí el alto que gana el cuerpo. */
+/* Los suelos se fijan donde NO llegan a morder mientras el título se muestra
+   (escenario de 513 px en adelante): si muerden, la caja crece en unidades
+   del viewBox y el brazo, que es la banda sin margen, expulsa el título. */
+.mn-label svg{
+  width:clamp(11px,calc(var(--is,1) * 2.3cqw),calc(var(--is,1) * 22px));
+  height:clamp(11px,calc(var(--is,1) * 2.3cqw),calc(var(--is,1) * 22px));
+  stroke-width:2;flex:none;
+}
+/* El cuerpo del título lo escala su zona: el ancho disponible no es el mismo
+   en el brazo que en la pata. Peso 650 —ahora que el eje de Lexend llega a
+   700— y prosa más corta: más presencia sin ocupar más caja. */
+.mn-label b{
+  font-size:clamp(10.5px,calc(var(--ts,1) * 2.05cqw),calc(var(--ts,1) * 17px));
+  font-weight:650;line-height:1.3;letter-spacing:.012em;white-space:nowrap;
+}
+/* La pista va fuera del flujo: reservando su hueco, el bloque en reposo
+   —icono y título— quedaba descentrado respecto al punto medido de la banda,
+   y además desplazado de forma distinta en cada zona según cuántas líneas
+   ocupara la traducción. */
+.mn-label i{
+  /* todo proporcional al símbolo: con la separación en píxeles fijos y el
+     suelo del cuerpo en 10 px, a tamaño de tablet la caja crecía un 8 % en
+     unidades del viewBox y la pista se salía por la esquina inferior
+     izquierda de su banda. El suelo baja a 9 px para que el tramo visible
+     (escenario de 600 px en adelante) sea siempre proporcional. */
+  position:absolute;top:100%;left:50%;translate:-50% .4cqw;width:max-content;max-width:var(--w);
+  font-style:normal;font-size:clamp(9px,1.32cqw,12px);font-weight:300;line-height:1.25;
+  color:var(--bx-white);
+  opacity:0;transition:opacity var(--mn-out) var(--mn-ease) 0s;
+}
+
+/* ---------- móvil: la navegación sale del símbolo a una fila propia ----------
+   Las bandas de la A bajan de 44 px en el teléfono, así que allí el símbolo
+   deja de ser enlace (ver MonogramNav) y navega esta fila. Cada destino
+   conserva su icono, que es lo que lo ata con su banda. */
+/* El envoltorio lleva la altura; el símbolo se queda con lo que sobre tras
+   la fila. Sin altura definida aquí, `container-type:size` colapsa a cero y
+   el monograma desaparece. */
+.hm-mark{height:100%;min-height:0;display:flex;flex-direction:column}
+/* Solo existe por debajo de 640 px: Home.jsx la monta con `useMedia(MOBILE)`,
+   así que estas reglas no llegan nunca al escritorio.
+   Dos columnas y dos filas. En una sola fila de cuatro, cada plancha se
+   quedaba en 87 px y el rótulo tenía que bajar a 10,5 px para caber; al
+   repartirlas en dos filas la plancha dobla su ancho, el icono y el nombre
+   caben en línea y el texto recupera cuerpo legible. */
+.hm-zones{
+  flex:none;display:grid;grid-template-columns:repeat(2,1fr);gap:10px;
+  /* el pie de la A llega justo al canto inferior del escenario: sin este
+     aire la pata quedaba pegada a la primera fila de tarjetas */
+  margin-top:clamp(22px,3.6vh,38px);
+}
+/* Las cuatro planchas comparten el lenguaje del símbolo —canto recto, el
+   mismo canal de 4 px (las 16 unidades del corte a esta escala) y el mismo
+   blanco de las etiquetas—, pero en reposo van en navy con filo eléctrico:
+   a relleno pleno pesaban tanto como la propia A y competían con ella. El
+   azul queda reservado para decir "aquí estoy": puntero, teclado o página
+   actual. */
+.hm-zones a{
+  display:flex;flex-direction:row;align-items:center;justify-content:center;gap:10px;
+  min-height:56px;padding:12px 14px;
+  background:var(--bx-soft);border:1px solid var(--bx-electric);
+  color:var(--bx-white);text-align:center;
+  transition:background-color .2s ease,transform .16s var(--bx-ease);
+}
+.hm-zones a[aria-current],.hm-zones a:focus-visible{background:var(--bx-blue)}
+@media (hover:hover) and (pointer:fine){
+  .hm-zones a:hover{background:var(--bx-blue)}
+}
+.hm-zones a:active{background:var(--bx-blue);transform:scale(.97)}
+.hm-zones svg{width:19px;height:19px;stroke-width:2;flex:none}
+.hm-zones span{font-size:13px;font-weight:600;line-height:1.15;letter-spacing:.005em}
+.hm-zones a:focus-visible{outline:2px solid var(--bx-spark);outline-offset:-5px}
+
+/* ---------- pie de cifras ---------- */
+.hm-foot{
+  display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;
+  gap:6px clamp(20px,3.4vw,52px);
+  padding:14px var(--bx-pad) clamp(14px,2.4vh,26px);
+  border-top:1px solid rgba(118,160,255,.12);
+}
+.hm-meta{display:flex;align-items:baseline;gap:10px;font-size:13px}
+.hm-meta b{font-weight:500;color:var(--bx-white)}
+.hm-meta i{font-style:normal;color:rgba(191,212,255,.62)}
+.hm-place{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:rgba(191,212,255,.62)}
+
+/* ---------- tablet y móvil: el monograma pasa arriba y manda ---------- */
+@media (max-width:899px){
+  /* Las dos franjas se miden por su contenido y el bloque se centra en el
+     hueco. Dándole `1fr` al símbolo, que aquí lo limita el ANCHO y no el
+     alto, sobraban 200 px repartidos en dos huecos a su alrededor: leía como
+     un error de maquetación, no como aire. */
+  /* El bloque se asienta por encima del centro: menos aire entre la barra y
+     el símbolo, y la presentación más cerca de sus tarjetas. Lo que sobra se
+     acumula abajo, contra el pie, como margen de cartel. */
+  .hm-body{
+    grid-template-columns:1fr;grid-template-rows:auto auto;
+    align-content:center;
+    /* el hueco que separa el bloque del símbolo de la presentación: es la
+       articulación de la composición y con 22 px leía como un salto de línea
+       más, no como un cambio de bloque */
+    gap:clamp(26px,5vh,56px);
+    padding-bottom:clamp(20px,4vh,48px);
+  }
+  .hm-mark{order:-1;height:auto}
+  /* El símbolo pasa a mandarlo el ancho: el alto sale de la proporción. Hay
+     que soltar la contención de tamaño, porque con altura automática deja la
+     caja en cero. */
+  /* Sin desbordar el margen: el símbolo comparte columna exacta con la fila
+     de enlaces y con el texto. Sacándolo medio margen quedaba a 10 px del
+     canto, ni al ras ni alineado, que es lo que lee como descuido. */
+  .mn{flex:0 0 auto;container-type:inline-size}
+  .mn-stage{width:100%;height:auto}
+  /* Fuera de la portada en responsive: el nombre y el cargo dicen la
+     identidad, y la frase larga era lo que empujaba al resto contra los
+     cantos. Sigue íntegra en /sobre-mi, que es su sitio. */
+  .hm-statement{display:none}
+  /* Centrada: sin la columna izquierda del escritorio el texto alineado a la
+     izquierda quedaba descolgado bajo un símbolo que sí está centrado. */
+  .hm-copy{text-align:center}
+  .hm-name{font-size:clamp(29px,7.6vw,46px)}
+  .hm-role{margin-top:clamp(12px,1.8vh,20px)}
+}
+/* Con altura de sobra el espacio que queda se reparte en la articulación,
+   no al final: así el símbolo, la navegación y la presentación se leen como
+   tres bloques y no como una columna apretada contra el pie. */
+@media (max-width:899px) and (min-height:760px){
+  .hm-body{gap:clamp(34px,6.4vh,68px);padding-bottom:clamp(16px,3vh,36px)}
+}
+
+/* Pantallas bajas. La portada no scrollea y `.hm` recorta, así que aquí no
+   basta con apretar el ritmo: hay que acotar el símbolo. Se acota por ANCHO
+   —`--ar` por la altura disponible— y no con `max-height`, porque las
+   etiquetas de las bandas se posicionan en % del escenario: si la caja
+   dejara de coincidir con el dibujo, se descolocarían todas. */
+@media (max-width:899px) and (max-height:700px){
+  .hm-body{gap:clamp(16px,2.8vh,26px);padding-bottom:clamp(10px,1.8vh,18px)}
+  /* Suelo de 420 px: medido. Por debajo de ese ancho de escenario los
+     rótulos de las bandas —que entre 640 y 899 px sí se dibujan, porque ahí
+     no hay fila de tarjetas— llegan a su cuerpo mínimo y la «s» de Proyectos
+     se monta sobre la «E» de Experiencia. */
+  .mn-stage{width:min(100%, max(420px, calc(var(--ar) * 42vh)))}
+}
+/* En el teléfono, además, las dos filas de tarjetas se comen 120 px que en
+   tablet no existen —allí navegan las propias bandas—, así que el símbolo
+   cede un poco más y las planchas bajan a 48 px, que sigue siendo objetivo
+   táctil cómodo. */
+/* Pantallas muy bajas —el teléfono en horizontal, 390 px de alto— donde el
+   símbolo con sus rótulos, el nombre, el cargo y el pie no caben en una
+   pantalla por mucho que se aprieten. Antes de esta regla el escenario se
+   salía por arriba y el nombre se dibujaba sobre la A. Aquí la portada deja
+   de ser una pantalla fija y se deja recorrer: es la única salida que no
+   quita contenido ni rompe la pieza. El fondo ambiental va en una capa fija,
+   así que no se mueve con el scroll. */
+@media (max-width:899px) and (max-height:520px){
+  .hm{height:auto;min-height:100vh;min-height:100dvh;overflow:visible;grid-template-rows:auto auto auto}
+  .hm-body{
+    padding-top:clamp(18px,4vh,30px);padding-bottom:clamp(18px,4vh,30px);
+    gap:clamp(18px,4vh,30px);
+  }
+}
+
+@media (max-width:639px) and (max-height:700px){
+  .mn-stage{width:min(100%, calc(var(--ar) * 33vh))}
+  .hm-zones{margin-top:clamp(18px,3vh,24px)}
+  .hm-zones a{min-height:48px;padding:10px 12px}
+}
+/* En tablet el símbolo no necesita todo el ancho: a ancho completo dejaba el
+   arco de la C a 12 px de la barra. Aquí no hay fila de tarjetas con la que
+   alinear columna —navegan las propias bandas—, así que puede centrarse más
+   estrecho y devolver aire arriba. */
+@media (min-width:640px) and (max-width:899px){
+  .mn{width:87%;margin-inline:auto}
+}
+
+@media (max-width:639px){
+  /* en el teléfono la etiqueta es solo el icono y no compite con texto: se
+     le devuelve cuerpo fijo para que siga leyéndose como marca de la banda */
+  .mn-label svg{width:14px;height:14px}
+  .hm-contact{padding:0 14px}
+  .mn-label i{display:none}
+  /* A 390 px las dos mitades no caben en una línea: se reparten en dos,
+     que es la adaptación honesta al ancho. El interlineado corto las
+     mantiene como un solo bloque de pie. */
+  .hm-foot{gap:3px 18px;padding:12px var(--bx-pad) 14px}
+  .hm-meta{font-size:12px;gap:8px}
+  .hm-place{font-size:10px;letter-spacing:.07em}
+}
+
+/* ============================================================
+   PÁGINAS INTERNAS — reconocimientos, habilidades y formación.
+   Mismo sistema que el resto: contenedor de ancho máximo, epígrafe en
+   versalitas, filete fino y rejilla. Sin tarjetas ni sombras.
+   ============================================================ */
+
+/* ---------- reconocimientos ---------- */
+.aw-in{max-width:var(--bx-maxw);margin:0 auto;padding:0 var(--bx-pad) clamp(80px,10vw,160px)}
+.aw-list{list-style:none;margin-top:clamp(24px,3vw,40px)}
+.aw-i{
+  display:grid;grid-template-columns:auto 1fr;gap:clamp(18px,2.4vw,34px);
+  padding-top:clamp(22px,2.6vw,34px);border-top:1px solid rgba(118,160,255,.16);
+}
+.aw-icon{
+  display:grid;place-items:center;width:44px;height:44px;flex:none;
+  border:1px solid rgba(118,160,255,.3);color:var(--bx-electric);
+}
+.aw-icon svg{width:21px;height:21px}
+.aw-place{
+  font-size:11px;letter-spacing:.22em;text-transform:uppercase;color:var(--bx-electric);
+}
+.aw-title{
+  margin-top:8px;font-family:var(--bx-display);font-weight:330;
+  font-size:clamp(26px,3vw,40px);line-height:1.08;letter-spacing:-.03em;
+}
+.aw-desc{
+  margin-top:14px;max-width:52ch;font-size:clamp(14px,1.05vw,16px);
+  font-weight:300;line-height:1.72;color:rgba(191,212,255,.78);
+}
+.aw-i .pa-l{margin-top:18px}
+
+/* ---------- habilidades ---------- */
+.sk-in{max-width:var(--bx-maxw);margin:0 auto;padding:clamp(40px,6vw,96px) var(--bx-pad) clamp(80px,10vw,160px)}
+.sk-title{
+  margin-top:18px;font-family:var(--bx-display);font-weight:330;
+  font-size:clamp(34px,4.4vw,64px);line-height:1.04;letter-spacing:-.04em;
+}
+.sk-grid{
+  margin-top:clamp(48px,6vw,88px);
+  display:grid;gap:clamp(32px,4vw,56px) clamp(32px,4vw,64px);
+  grid-template-columns:repeat(auto-fit,minmax(248px,1fr));
+}
+.sk-cat-k{
+  padding-bottom:12px;border-bottom:1px solid rgba(118,160,255,.18);
+  font-size:11px;font-weight:500;letter-spacing:.22em;text-transform:uppercase;color:var(--bx-ice);
+}
+.sk-items{margin-top:18px;display:grid;gap:14px}
+.sk-i dt{font-size:15px;font-weight:500;color:var(--bx-white)}
+.sk-i dd{margin-top:3px;font-size:13px;font-weight:300;line-height:1.5;color:rgba(191,212,255,.68)}
+
+.sk-foot{
+  margin-top:clamp(64px,8vw,112px);padding-top:clamp(32px,4vw,56px);
+  border-top:1px solid rgba(118,160,255,.16);
+  display:grid;gap:clamp(40px,5vw,80px);grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+}
+.sk-tags{list-style:none;margin-top:20px;display:flex;flex-wrap:wrap;gap:10px 12px}
+.sk-tags li{
+  padding:8px 14px;border:1px solid rgba(118,160,255,.2);
+  font-size:13px;font-weight:400;color:rgba(230,238,255,.9);
+}
+.sk-langs{margin-top:20px;display:grid;gap:16px}
+.sk-langs dt{display:flex;align-items:center;gap:12px;font-size:15px;font-weight:500}
+.sk-code{
+  display:grid;place-items:center;min-width:34px;padding:4px 7px;
+  border:1px solid rgba(118,160,255,.28);
+  font-size:10px;letter-spacing:.14em;color:var(--bx-electric);
+}
+.sk-langs dd{margin-top:4px;padding-left:46px;font-size:13px;font-weight:300;color:rgba(191,212,255,.7)}
+
+/* ---------- formación ---------- */
+.ed-in{max-width:var(--bx-maxw);margin:0 auto;padding:0 var(--bx-pad) clamp(80px,10vw,160px)}
+.ed-list{list-style:none;margin-top:clamp(24px,3vw,40px)}
+.ed-i{
+  display:grid;grid-template-columns:minmax(96px,13%) 1fr auto;
+  gap:clamp(16px,2.4vw,40px);align-items:baseline;
+  padding:clamp(20px,2.4vw,30px) 0;border-top:1px solid rgba(118,160,255,.16);
+}
+.ed-period{font-size:12px;letter-spacing:.1em;color:rgba(191,212,255,.62)}
+.ed-degree{font-size:clamp(16px,1.5vw,21px);font-weight:500;line-height:1.3}
+.ed-i.is-main .ed-degree{font-family:var(--bx-display);font-weight:330;font-size:clamp(21px,2.2vw,30px);letter-spacing:-.02em}
+.ed-school{margin-top:6px;font-size:14px;font-weight:300;color:rgba(191,212,255,.74)}
+.ed-kind{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:rgba(191,212,255,.5);white-space:nowrap}
+
+@media (max-width:899px){
+  .sk-foot{grid-template-columns:1fr}
+  .ed-i{grid-template-columns:1fr;gap:6px}
+  .ed-kind{margin-top:10px}
+  .aw-i{grid-template-columns:1fr}
+}
+
+/* ---------- marco de las páginas internas ----------
+   Solo el contenedor: la barra reutiliza las clases de la portada y el
+   contenido trae las suyas, así que aquí no se redefine ningún componente. */
+.pg{
+  min-height:100vh;min-height:100dvh;
+  background:var(--bx-deep);color:var(--bx-white);font-family:var(--bx-text);
+}
+.pg-foot{
+  display:flex;justify-content:center;
+  padding:0 var(--bx-pad) clamp(48px,8vh,96px);
+}
+
+/* ---------- miga de pan ----------
+   Dice dónde estoy y de dónde vengo, y se queda arriba mientras se recorre
+   la página. No es una barra: es una franja que se desvanece. Un fondo liso
+   de canto recto taparía la retícula del fondo ambiental y leería como un
+   contenedor, que es lo que no queremos; el degradado mantiene legible el
+   texto cuando el contenido pasa por debajo y no dibuja ningún borde. */
+.bc{
+  position:sticky;top:0;z-index:40;
+  display:flex;align-items:center;gap:10px;
+  padding:4px var(--bx-pad) 22px;
+  font-family:var(--bx-text);font-size:11px;font-weight:500;line-height:1;
+  letter-spacing:.14em;text-transform:uppercase;
+  background:linear-gradient(to bottom,
+    rgba(var(--bx-deep-rgb),.97) 0 56%,
+    rgba(var(--bx-deep-rgb),0));
+  pointer-events:none;
+}
+/* el degradado no debe tragarse los clics del contenido que pasa por debajo:
+   solo el enlace recibe puntero */
+.bc-back{pointer-events:auto}
+.bc-back{
+  display:inline-flex;align-items:center;gap:8px;flex:none;min-height:38px;
+  color:rgba(191,212,255,.72);transition:color .18s var(--bx-ease);
+}
+.bc-back:hover,.bc-back:focus-visible{color:var(--bx-white)}
+.bc-back:focus-visible{outline:1px solid var(--bx-electric);outline-offset:4px;border-radius:2px}
+/* la misma flecha del resto del sitio, espejada: ni un icono nuevo */
+.bc-arrow{display:inline-flex;width:14px;height:14px;transform:scaleX(-1);transition:transform .18s var(--bx-ease)}
+.bc-arrow svg{width:100%;height:100%}
+.bc-back:hover .bc-arrow{transform:scaleX(-1) translateX(3px)}
+.bc-sep{flex:none;color:rgba(118,160,255,.34)}
+/* la sección actual es la que manda: en blanco y sin enlace. Si el rótulo no
+   cupiera se recorta, antes que desbordar la franja. */
+.bc-here{
+  flex:0 1 auto;min-width:0;color:var(--bx-white);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+}
+
+@media (max-width:639px){
+  .bc{gap:8px;font-size:10.5px;letter-spacing:.1em;padding-bottom:18px}
+  /* en el teléfono el objetivo táctil manda sobre la discreción */
+  .bc-back{min-height:44px;gap:7px}
+}
+
+/* ---------- marcador temporal de las páginas internas ---------- */
+.pend{
+  min-height:100vh;min-height:100dvh;display:grid;align-content:center;gap:14px;
+  padding:var(--bx-pad);background:var(--bx-deep);color:var(--bx-white);
+  font-family:var(--bx-text);
+}
+.pend h1{font-family:var(--bx-display);font-weight:300;font-size:clamp(32px,5vw,56px);letter-spacing:-.03em}
+.pend p{color:rgba(191,212,255,.75)}
+
+/* ============================================================
+   FONDO AMBIENTAL
+   Un solo sistema; cada sección sólo cambia variables.
+
+   No es un degradado decorativo: es la luz de la sala. El plano base
+   sigue siendo --bx-deep y todas las capas se pintan como `background`
+   del contenedor de página (.hm / .pg), nunca como pseudo-elementos con
+   z-index negativo: así no pueden cubrir contenido ni reordenar los
+   overlays (ficha de proyecto, menú móvil), que mantienen su fondo opaco.
+
+   Orden del stack (la primera capa es la de arriba):
+     1 grano      — textura de imagen, constante en todo el sitio
+     2 viñeta     — profundidad; va sobre la cuadrícula para disolverla
+                    en los bordes y sobre la luz para que caiga en ellos
+     3 cuadrícula — geometría técnica, vertical y horizontal
+     4 renglones  — líneas finas, sólo donde el registro técnico aporta
+     5 luz 1      — foco principal
+     6 luz 2      — rebote secundario, siempre más débil
+   ============================================================ */
+:root{
+  --amb-base:var(--bx-deep);
+  --amb-light:49,95,232;     /* --bx-blue en RGB, para modular el alfa */
+  --amb-line:140,180,255;    /* azul frío de la geometría */
+  --amb-dark:4,8,18;         /* sombra de la viñeta */
+
+  /* El grano se hornea a un alfa bajo: es grano de imagen, igual en todo
+     el sitio. Una sección puede apagarlo con --amb-noise:none. */
+  --amb-grain:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)' opacity='.042'/%3E%3C/svg%3E");
+  --amb-noise:var(--amb-grain);
+
+  --amb-x1:68%; --amb-y1:14%; --amb-w1:58%; --amb-h1:46%; --amb-a1:.15;
+  --amb-x2:8%;  --amb-y2:90%; --amb-w2:48%; --amb-h2:42%; --amb-a2:.07;
+
+  --amb-grid:.022; --amb-cell:96px;
+  --amb-rule:0;    --amb-row:calc(var(--amb-cell) * 3);
+
+  --amb-vig:.44; --amb-vig-w:116%; --amb-vig-h:94%; --amb-vig-y:6%;
+}
+
+.bx-amb{
+  /* Crea contexto de apilado para que ::before (z-index:-1) se pinte sobre
+     el fondo del anfitrión y bajo el contenido, sin alterar el orden de los
+     overlays, que viven dentro. */
+  isolation:isolate;
+  background-color:var(--amb-base);
+  /* Sólo la geometría viaja con el documento. Son dos degradados lineales
+     repetidos: se rasterizan por mosaicos y se desplazan con el contenido. */
+  background-image:
+    repeating-linear-gradient(90deg,
+      rgba(var(--amb-line),var(--amb-grid)) 0 1px, transparent 1px var(--amb-cell)),
+    repeating-linear-gradient(180deg,
+      rgba(var(--amb-line),var(--amb-grid)) 0 1px, transparent 1px var(--amb-cell)),
+    repeating-linear-gradient(180deg,
+      rgba(var(--amb-line),var(--amb-rule)) 0 1px, transparent 1px var(--amb-row));
+}
+
+/* Luz, viñeta y grano: anclados al viewport.
+   Antes iban en el mismo `background` con `background-attachment:fixed`. Eso
+   ata la posición del fondo al desplazamiento, así que el motor tiene que
+   volver a pintar la superficie del elemento a medida que se desplaza y el
+   scroll deja de resolverse sólo en el compositor. Como elemento fijo propio
+   es una capa estática que el compositor reutiliza: el resultado en pantalla
+   es el mismo y el scroll no la toca. */
+.bx-amb::before{
+  content:"";
+  position:fixed;
+  inset:0;
+  z-index:-1;
+  pointer-events:none;
+  background-image:
+    var(--amb-noise),
+    radial-gradient(var(--amb-vig-w) var(--amb-vig-h) at 50% var(--amb-vig-y),
+      transparent 40%, rgba(var(--amb-dark),var(--amb-vig)) 100%),
+    radial-gradient(var(--amb-w1) var(--amb-h1) at var(--amb-x1) var(--amb-y1),
+      rgba(var(--amb-light),var(--amb-a1)), transparent 72%),
+    radial-gradient(var(--amb-w2) var(--amb-h2) at var(--amb-x2) var(--amb-y2),
+      rgba(var(--amb-light),var(--amb-a2)), transparent 74%);
+  background-size:180px 180px,auto,auto,auto;
+  background-repeat:repeat,no-repeat,no-repeat,no-repeat;
+}
+
+/* ---------- Inicio: el centro es del monograma ----------
+   El símbolo ya trae su propio halo (.mn-stage::before). Aquí la luz entra
+   por arriba y rebota abajo a la izquierda, sin competir con él. */
+.bx-amb--home{
+  --amb-x1:50%; --amb-y1:-8%; --amb-w1:82%; --amb-h1:44%; --amb-a1:.13;
+  --amb-x2:6%;  --amb-y2:98%; --amb-a2:.07;
+  --amb-grid:.020; --amb-cell:104px;
+  --amb-vig:.50;
+}
+
+/* ---------- Sobre mí: cercano, cálido de temperatura, sin retícula ---------- */
+.bx-amb--about{
+  --amb-x1:18%; --amb-y1:22%; --amb-w1:56%; --amb-h1:48%; --amb-a1:.14;
+  --amb-x2:88%; --amb-y2:84%; --amb-a2:.06;
+  --amb-grid:.014; --amb-cell:120px;
+  --amb-vig:.38;
+}
+
+/* ---------- Proyectos: neutro. Manda la imagen, no el fondo ---------- */
+.bx-amb--work{
+  --amb-x1:50%; --amb-y1:0%; --amb-w1:88%; --amb-h1:34%; --amb-a1:.10;
+  --amb-x2:14%; --amb-y2:92%; --amb-a2:.04;
+  --amb-grid:.012; --amb-cell:112px;
+  --amb-vig:.32;
+}
+
+/* ---------- Experiencia: registro técnico, renglones de cronología ---------- */
+.bx-amb--career{
+  --amb-x1:78%; --amb-y1:10%; --amb-w1:54%; --amb-h1:44%; --amb-a1:.13;
+  --amb-x2:10%; --amb-y2:80%; --amb-a2:.07;
+  --amb-grid:.024; --amb-cell:88px;
+  --amb-rule:.030;
+  --amb-vig:.42;
+}
+
+/* ---------- Habilidades: la más técnica. Retícula más fina y más densa ---------- */
+.bx-amb--skills{
+  --amb-x1:64%; --amb-y1:6%; --amb-w1:56%; --amb-h1:42%; --amb-a1:.12;
+  --amb-x2:20%; --amb-y2:94%; --amb-a2:.06;
+  --amb-grid:.026; --amb-cell:72px;
+  --amb-rule:.024;
+  --amb-vig:.40;
+}
+
+/* ---------- Contacto: un solo foco. La luz señala dónde se responde ---------- */
+.bx-amb--contact{
+  --amb-x1:50%; --amb-y1:94%; --amb-w1:70%; --amb-h1:58%; --amb-a1:.17;
+  --amb-a2:0;
+  --amb-grid:.010; --amb-cell:120px;
+  --amb-vig:.52; --amb-vig-y:0%;
+}
+
+@media (max-width:700px){
+  /* Menos área de pantalla: la misma viñeta encierra demasiado y la
+     retícula se lee como trama. Ambas bajan; la luz se mantiene. */
+  .bx-amb{--amb-cell:72px;--amb-vig:.34;--amb-grid:.016;--amb-rule:0}
+  .bx-amb--home{--amb-cell:80px;--amb-vig:.40}
+  .bx-amb--skills{--amb-cell:64px;--amb-grid:.020}
+  .bx-amb--contact{--amb-vig:.44}
 }

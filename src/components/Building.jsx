@@ -16,7 +16,8 @@ const SIZES = [
 // Tres objetos a distinta escala, cada uno con su propio encuadre (marco con
 // margen interior, vertical con acento azul, panorámica que sale del viewport).
 // Mientras no hay captura real, el marco muestra el hueco; nunca un mockup.
-export default function Building() {
+// `exclude`: ids que ya se muestran como proyecto completo en /proyectos.
+export default function Building({ exclude = [] }) {
   const { building, buildingIntro } = useContent();
   const ui = useUI();
   return (
@@ -34,7 +35,7 @@ export default function Building() {
         </header>
 
         <ol className="bd-list">
-          {building.map((b, i) => (
+          {building.filter((b) => !exclude.includes(b.id)).map((b, i) => (
             <Product key={b.id} item={b} index={i} pending={ui.building.pending} />
           ))}
         </ol>

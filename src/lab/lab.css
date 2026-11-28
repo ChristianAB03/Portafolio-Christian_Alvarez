@@ -1,0 +1,182 @@
+/* ============================================================
+   Hoja propia del laboratorio de la Fase 2. No la carga el sitio:
+   lab/monogram.html es una entrada aparte. Reutiliza los tokens de la
+   marca para que lo que se vea aquí sea trasladable tal cual.
+   ============================================================ */
+:root{
+  --bx-deep:#101827;
+  --bx-soft:#17233A;
+  --bx-blue:#315FE8;
+  --bx-electric:#4C7DFF;
+  --bx-ice:#BFD4FF;
+  --bx-white:#F5F7FA;
+  --bx-display:'Lexend Exa','Lexend',system-ui,sans-serif;
+  --bx-text:'Lexend',system-ui,sans-serif;
+  --bx-ease:cubic-bezier(.22,.61,.36,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{background:var(--bx-deep);color:var(--bx-white);font-family:var(--bx-text);line-height:1.5}
+button{font-family:inherit;background:none;border:0;color:inherit;cursor:pointer}
+
+.lab{max-width:1180px;margin:0 auto;padding:40px clamp(20px,4vw,56px) 80px}
+
+.lab-k{font-size:11px;font-weight:500;letter-spacing:.24em;text-transform:uppercase;color:var(--bx-electric)}
+.lab-h{margin-top:10px;font-family:var(--bx-display);font-weight:300;font-size:clamp(28px,4vw,44px);letter-spacing:-.035em}
+.lab-note{margin-top:10px;max-width:48ch;font-size:14px;font-weight:300;color:rgba(191,212,255,.75)}
+.lab-note code{font-size:13px;color:var(--bx-ice)}
+
+/* ---------- controles ---------- */
+.lab-controls{display:flex;flex-wrap:wrap;gap:12px 28px;margin:28px 0 8px}
+.lab-group{display:flex;flex-wrap:wrap;gap:8px}
+.lab-group button{
+  min-height:38px;padding:0 14px;border:1px solid rgba(191,212,255,.18);border-radius:2px;
+  font-size:12px;letter-spacing:.06em;color:rgba(191,212,255,.75);
+  transition:color .25s var(--bx-ease),border-color .25s var(--bx-ease),background-color .25s var(--bx-ease);
+}
+.lab-group button:hover{color:var(--bx-white);border-color:rgba(191,212,255,.4)}
+.lab-group button.is-on{color:var(--bx-deep);background:var(--bx-ice);border-color:var(--bx-ice)}
+.lab-group button:focus-visible{outline:2px solid var(--bx-electric);outline-offset:3px}
+
+/* ---------- escenario ---------- */
+.lab-stage{
+  position:relative;margin-top:28px;padding:clamp(40px,7vw,88px) clamp(40px,8vw,120px);
+  border:1px solid rgba(191,212,255,.08);
+  display:flex;justify-content:center;
+}
+.lab-stage.is-narrow{max-width:420px;margin-inline:auto;padding:48px 20px}
+
+/* ============================================================
+   EL MONOGRAMA INTERACTIVO
+   ============================================================ */
+.im{position:relative;width:100%;max-width:720px}
+.im.is-mobile{max-width:335px}
+.im-svg{display:block;width:100%;height:auto;overflow:visible;shape-rendering:geometricPrecision}
+
+/* el símbolo dibujándose: solo contorno */
+.im-trace path{fill:none;stroke:var(--bx-electric);stroke-width:2;vector-effect:non-scaling-stroke}
+
+/* relevo del contorno a los rellenos, por CSS: no depende de que una
+   animación termine, así que acaba bien aunque no lleguen frames */
+.im-fills{opacity:0;transition:opacity .5s var(--bx-ease)}
+.im-fills.is-in{opacity:1}
+
+/* Los segmentos. Solo la tinta recibe el puntero, así que se señala la FORMA,
+   no una caja.
+
+   El reposo tiene dos variantes a comparar en pantalla, porque es una decisión
+   de marca y no mía:
+     · "marca"   = Soft Navy #17233A, el plano decorativo del hero actual.
+                   Contra el fondo da 1,13:1, es decir, casi invisible: vale
+                   para un adorno, no para algo que hay que descubrir y pulsar.
+     · "control" = #333E52 (ice al 20 % sobre navy). 1,65:1 contra el fondo, así
+                   que el símbolo se ve sin gritar, y mantiene 2,91:1 contra el
+                   estado activo, el mismo salto perceptivo que había antes.
+   El activo usa --bx-electric (4,81:1 contra el fondo) en lugar de --bx-blue
+   (3,33:1): al subir el reposo hacía falta más separación arriba.
+
+   No hay atenuación de los segmentos inactivos: medida, daba 1,05:1 contra el
+   fondo y 1,07:1 contra el reposo, o sea que no se percibía. El cambio de
+   color del activo ya hace todo el trabajo. */
+.im{--im-rest:#333E52;--im-active:var(--bx-electric)}
+.im--marca{--im-rest:var(--bx-soft);--im-active:var(--bx-blue)}
+.im-seg{cursor:pointer}
+.im-seg path{fill:var(--im-rest);transition:fill .3s var(--bx-ease)}
+.im-seg.is-active path{fill:var(--im-active)}
+
+/* diagnóstico */
+.im-cut{fill:none;stroke:var(--bx-electric);stroke-width:1;stroke-dasharray:6 5;opacity:.5;vector-effect:non-scaling-stroke}
+.im-target{fill:rgba(76,125,255,.14);stroke:var(--bx-electric);stroke-width:1;stroke-dasharray:3 3;vector-effect:non-scaling-stroke}
+
+/* ---------- etiquetas: los controles de verdad ---------- */
+.im-nav{position:absolute;inset:0;pointer-events:none}
+.im-label{
+  position:absolute;pointer-events:auto;display:flex;align-items:center;gap:10px;
+  min-height:44px;padding:0 4px;
+  font-family:var(--bx-text);font-size:13px;font-weight:400;letter-spacing:.08em;text-transform:uppercase;
+  color:rgba(191,212,255,.62);white-space:nowrap;
+  transition:color .25s var(--bx-ease);
+}
+.im-label:hover,.im-label.is-active{color:var(--bx-white)}
+.im-label:focus-visible{outline:2px solid var(--bx-electric);outline-offset:4px;border-radius:2px}
+
+/* filete de construcción: prolonga el segmento hasta su nombre */
+.im-filet{
+  display:block;height:1px;width:40px;background:rgba(191,212,255,.35);
+  transform-origin:left;transform:scaleX(.4);
+  transition:transform .35s var(--bx-ease),background-color .25s var(--bx-ease);
+}
+.im-label:hover .im-filet,.im-label.is-active .im-filet{transform:scaleX(1);background:var(--bx-electric)}
+
+/* colocación según el lado por el que sale la etiqueta del anclaje */
+.im-label--right{transform:translate(0,-50%)}
+.im-label--left{flex-direction:row-reverse;transform:translate(-100%,-50%)}
+.im-label--left .im-filet{transform-origin:right}
+.im-label--top{transform:translate(-50%,-100%);flex-direction:column;gap:6px}
+.im-label--top .im-filet{width:1px;height:34px;transform-origin:bottom;transform:scaleY(.4)}
+.im-label--top:hover .im-filet,.im-label--top.is-active .im-filet{transform:scaleY(1)}
+.im-label--bottom{transform:translate(-50%,0);flex-direction:column-reverse;gap:6px}
+.im-label--bottom .im-filet{width:1px;height:34px;transform-origin:top;transform:scaleY(.4)}
+.im-label--bottom:hover .im-filet,.im-label--bottom.is-active .im-filet{transform:scaleY(1)}
+
+/* el segundo toque, dicho con todas las letras */
+.im-again{
+  display:block;margin-top:3px;font-size:9.5px;letter-spacing:.06em;text-transform:none;
+  color:var(--bx-electric);
+}
+.im-label--left .im-again,.im-label--right .im-again{margin-top:2px}
+
+/* en táctil los cuatro nombres están siempre a la vista: no hay hover */
+.im.is-mobile .im-label{color:rgba(191,212,255,.82);font-size:11px}
+.im.is-mobile .im-label.is-armed{color:var(--bx-white)}
+.im.is-mobile .im-filet{transform:scaleX(1)}
+.im.is-mobile .im-label--top .im-filet,.im.is-mobile .im-label--bottom .im-filet{transform:scaleY(1)}
+
+.im-readout{
+  margin-top:22px;font-size:11px;letter-spacing:.04em;color:rgba(191,212,255,.6);
+}
+
+/* ---------- destino ---------- */
+.lab-dest{
+  position:absolute;inset:auto 0 0;padding:18px 24px;
+  background:rgba(16,24,39,.94);border-top:1px solid var(--bx-electric);
+  display:flex;align-items:baseline;gap:16px;flex-wrap:wrap;
+  animation:destIn .45s var(--bx-ease) both;
+}
+@keyframes destIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.lab-dest-k{font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:var(--bx-electric)}
+.lab-dest-v{font-family:var(--bx-display);font-weight:300;font-size:clamp(22px,3vw,34px);letter-spacing:-.03em}
+.lab-dest-x{margin-left:auto;min-height:44px;font-size:12px;letter-spacing:.08em;color:rgba(191,212,255,.75)}
+.lab-dest-x:hover{color:var(--bx-white)}
+
+/* ---------- tabla de medidas ---------- */
+.lab-table{margin-top:40px;width:100%;border-collapse:collapse;font-size:13px}
+.lab-table caption{
+  text-align:left;padding-bottom:12px;max-width:70ch;
+  font-size:13px;font-weight:300;color:rgba(191,212,255,.75);
+}
+.lab-table th,.lab-table td{padding:9px 12px;text-align:left;border-bottom:1px solid rgba(191,212,255,.1)}
+.lab-table thead th{
+  font-size:10px;font-weight:500;letter-spacing:.18em;text-transform:uppercase;color:rgba(191,212,255,.55);
+}
+.lab-table tbody th{font-weight:400;color:var(--bx-white)}
+.lab-table td{color:rgba(191,212,255,.75);font-variant-numeric:tabular-nums}
+.lab-table .is-ok{color:#8ad9b0}
+.lab-table .is-bad{color:#ff9a8a}
+.lab-foot{margin-top:12px;font-size:12px;font-weight:300;color:rgba(191,212,255,.55)}
+
+@media (max-width:639px){
+  .lab-stage{padding:40px 16px}
+  .im{max-width:none}
+  .lab-table{font-size:12px}
+  .lab-table th,.lab-table td{padding:8px 6px}
+}
+
+/* Sin movimiento, pero con todos los estados intactos: el hover sigue
+   cambiando el color y el destino sigue apareciendo, solo que al instante.
+   Cubre TODO lo que se mueve en esta hoja (las seis declaraciones de
+   transition y la animación del destino); framer-motion se desactiva aparte
+   con MotionConfig reducedMotion="user" en lab/main.jsx. */
+@media (prefers-reduced-motion:reduce){
+  .im-fills,.im-seg path,.im-label,.im-filet,.lab-group button{transition:none}
+  .lab-dest{animation:none}
+}

@@ -1,4 +1,5 @@
 import { useContent, useUI } from "../i18n";
+import { ROUTES } from "../routes";
 import Monogram from "./Monogram";
 import { Arrow, External, Download } from "./icons";
 
@@ -67,7 +68,8 @@ export default function Contact({ headingRef }) {
         <footer className="ctc-foot">
           <p>© {profile.year} {profile.name}</p>
           <nav aria-label={ui.contact.footer} className="ctc-foot-nav">
-            <a href="#about">{ui.nav.links.about}</a>
+            {/* el sitio ya no es de una sola página: "sobre mí" es una ruta */}
+            <a href={ROUTES["sobre-mi"]}>{ui.nav.links.about}</a>
             <a href="#top">{ui.contact.backToTop}</a>
           </nav>
         </footer>

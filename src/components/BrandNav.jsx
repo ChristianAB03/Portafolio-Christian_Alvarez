@@ -1,12 +1,10 @@
-import { Fragment, useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { LANGS, useContent, useLang, useUI } from "../i18n";
-import { ui as dict } from "../i18n/ui";
+import { useContent, useUI } from "../i18n";
 import Monogram from "./Monogram";
+import LangSwitch from "./LangSwitch";
 
 const EASE = [0.22, 0.61, 0.36, 1];
-// nombre de cada idioma en su propio idioma (así lo anuncia el lector)
-const NAMES = { en: "English", es: "Español" };
 
 export default function BrandNav() {
   const { profile, brand } = useContent();
@@ -160,35 +158,5 @@ export default function BrandNav() {
         )}
       </AnimatePresence>
     </header>
-  );
-}
-
-// Selector de idioma: dos códigos, el activo con tinta plena y filete azul.
-// Cada botón se anuncia en su propio idioma y dice si es el actual
-// ("English, current language" / "Español, cambiar idioma"): el estado no
-// depende solo del color.
-function LangSwitch({ className = "" }) {
-  const { lang, setLang } = useLang();
-  const ui = useUI().lang;
-  return (
-    <div className={`bx-lang ${className}`} role="group" aria-label={ui.group}>
-      {LANGS.map((l, i) => {
-        const active = l === lang;
-        return (
-          <Fragment key={l}>
-            {i > 0 && <span className="bx-lang-sep" aria-hidden="true">/</span>}
-            <button
-              type="button"
-              lang={l}
-              className={active ? "is-active" : undefined}
-              aria-label={`${NAMES[l]}, ${active ? dict[l].lang.current : dict[l].lang.switch}`}
-              onClick={() => setLang(l)}
-            >
-              {l.toUpperCase()}
-            </button>
-          </Fragment>
-        );
-      })}
-    </div>
   );
 }

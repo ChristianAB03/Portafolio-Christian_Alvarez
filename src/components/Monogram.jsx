@@ -1,20 +1,23 @@
-import { brand } from "../data/content";
+import { SPRITE_ID, VIEW_BOX } from "../brand/monogram";
 
-// Símbolo oficial CA. Se dibuja como SVG inline que referencia el archivo
-// oficial (public/brand/ca-monogram.svg#ca): el navegador lo pinta como
-// vector a cualquier tamaño, sin rasterizarlo (una máscara CSS sí lo hacía).
-// El color llega por currentColor desde quien lo usa; la geometría nunca se toca.
+// Instancia DECORATIVA del símbolo CA. Referencia el sprite que MonogramSprite
+// deja en el documento (<use href="#ca">), así que la geometría viaja una sola
+// vez por mucho que se repita. El color llega por currentColor desde quien lo
+// usa; la geometría nunca se toca.
+//
+// Es decorativa a propósito: aria-hidden y sin foco. La versión navegable del
+// logo (Fase 2) será un componente aparte, con sus propios nombres accesibles,
+// y no debe salir de aquí.
 export default function Monogram({ className = "", style }) {
-  const { src, viewBox } = brand.monogram;
   return (
     <svg
       className={`mg ${className}`}
       style={style}
-      viewBox={viewBox}
+      viewBox={VIEW_BOX}
       aria-hidden="true"
       focusable="false"
     >
-      <use href={`${src}#ca`} />
+      <use href={`#${SPRITE_ID}`} />
     </svg>
   );
 }

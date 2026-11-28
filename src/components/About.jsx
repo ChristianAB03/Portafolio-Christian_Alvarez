@@ -1,5 +1,6 @@
 import { useContent, useUI } from "../i18n";
 import { Arrow } from "./icons";
+import { ROUTES } from "../routes";
 
 // {texto} en el párrafo de About se resalta.
 const rich = (t) =>
@@ -11,7 +12,9 @@ const rich = (t) =>
 // Pensada para leerse entera en una pantalla de escritorio. La trayectoria
 // solo se menciona (el detalle vive en Experience) y el stack es un índice
 // tipográfico con las categorías y herramientas reales de `stack`.
-export default function About({ headingRef }) {
+// `stack`: en /sobre-mi se oculta el índice de tecnologías porque esa
+// información vive completa en /habilidades.
+export default function About({ headingRef, stack: showStack = true }) {
   const { brand, profile, about, aboutMeta, stack, experience } = useContent();
   const ui = useUI();
   const current = experience.find((e) => e.current);
@@ -25,6 +28,9 @@ export default function About({ headingRef }) {
     [ui.about.basedIn, profile.location],
     [ui.about.currently, current && `${current.company}, ${current.role}`],
     [ui.about.before, past.map((e) => (e.client ? `${e.company} / ${e.client}` : e.company)).join(", "), true],
+    // Explícito a propósito: con proyectos independientes en curso, "Actualmente"
+    // puede leerse como "ocupado". El dato ya existe en profile.available.
+    [ui.about.availability, profile.available],
     [ui.about.focus, focus, true],
   ].filter(([, v]) => v);
 
@@ -55,11 +61,14 @@ export default function About({ headingRef }) {
             ))}
           </dl>
 
-          <a className="pa-l abt-next" href="#contact">
+          {/* ruta real: `#contact` era un ancla del sitio de una sola página
+              y en /sobre-mi no existe ningún elemento con ese id */}
+          <a className="pa-l abt-next" href={ROUTES.contacto}>
             {ui.nav.links.contact} <Arrow />
           </a>
         </div>
 
+        {showStack && (
         <aside className="abt-stack" aria-labelledby="abt-stack-k">
           <p id="abt-stack-k" className="abt-k">{ui.about.worksWith}</p>
           <dl>
@@ -78,6 +87,7 @@ export default function About({ headingRef }) {
             ))}
           </dl>
         </aside>
+        )}
       </div>
     </section>
   );

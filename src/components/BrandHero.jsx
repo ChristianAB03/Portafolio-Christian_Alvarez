@@ -1,5 +1,9 @@
+import { useRef } from "react";
 import { useContent, useUI } from "../i18n";
+import { RATIO } from "../brand/monogram";
 import Monogram from "./Monogram";
+import HeroSegments from "./HeroSegments";
+import useHeroEntrance from "./useHeroEntrance";
 
 // Portada de la marca. El monograma es arquitectura: un plano navy a gran escala
 // que sale del viewport, y una franja donde el mismo símbolo aparece en azul.
@@ -8,21 +12,24 @@ export default function BrandHero() {
   const { profile, brand } = useContent();
   const ui = useUI();
   const [first, ...rest] = profile.name.split(" ");
+  // La entrada del hero: cinco compases y una regla de cesión (useHeroEntrance).
+  const mark = useRef(null);
+  const { step, ceding, settled } = useHeroEntrance(mark);
   return (
     <section className="bx-hero" id="top" aria-labelledby="bx-hero-name">
       <div className="bx-hero-in">
         {/* móvil: plano propio del símbolo */}
         <i className="bx-hero-plane" aria-hidden="true" />
         <div
-          className="bx-hero-mark"
-          style={{ aspectRatio: brand.monogram.ratio }}
+          ref={mark}
+          className={`bx-hero-mark${settled ? "" : " is-entering"}${ceding ? " is-ceding" : ""}`}
+          style={{ aspectRatio: RATIO, "--mark-ar": RATIO }}
           aria-hidden="true"
         >
-          {/* filete de construcción: prolonga el borde de la franja azul y
-              ancla el símbolo a la retícula de la página */}
-          <i className="bx-hero-line" />
           <Monogram className="bx-layer bx-layer-base" />
-          <Monogram className="bx-layer bx-layer-band" />
+          {/* Construcción y acento azul. En reposo solo pinta el acento: el
+              relleno lo sigue dando la capa base, intacta. */}
+          <HeroSegments step={step} />
         </div>
 
         <p className="bx-eyebrow bx-in" style={{ "--i": 0 }}>

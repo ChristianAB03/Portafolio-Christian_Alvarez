@@ -33,7 +33,15 @@ export default function WorkPiece({ project, index, onOpen }) {
         srcSet={srcSetOf(project.image)}
         sizes={WORK_SIZES[project.layout] || "100vw"}
         alt={project.alt}
-        loading={reveal ? "eager" : "lazy"}
+        // Solo la primera pieza entra con la página; las demás se cargan al
+        // acercarse. Con cinco capturas grandes, traerlas todas de golpe en
+        // el teléfono era el mayor coste de la vista. El recorte de la
+        // máscara es de pintado y no altera la caja, así que el navegador
+        // sigue viendo dónde está la imagen para decidir cuándo cargarla.
+        loading={index === 0 ? "eager" : "lazy"}
+        // en minúscula: React 18 no reconoce `fetchPriority` en camelCase y
+        // avisa por consola en cada imagen; así pasa como atributo tal cual
+        fetchpriority={index === 0 ? "high" : undefined}
         decoding="async"
         style={{ objectPosition: project.crop }}
         // hereda el disparo de la pieza (una imagen recortada al 100% no cuenta

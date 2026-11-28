@@ -20,18 +20,3 @@ export default function Reveal({ children, delay = 0, y = 14, as = "div", classN
     </Tag>
   );
 }
-
-// Línea fina que se expande de izquierda a derecha. Es el gesto que
-// atraviesa todo el sitio: cada sección la abre con un trazo azul.
-export function Rule({ delay = 0, className = "" }) {
-  return (
-    <div className={`rule ${className}`.trim()}>
-      <motion.i
-        initial={{ scaleX: 0, opacity: 0 }}
-        whileInView={{ scaleX: 1, opacity: 1 }}
-        viewport={{ once: true, amount: 0.5 }}
-        transition={{ duration: 0.9, delay, ease: EASE }}
-      />
-    </div>
-  );
-}

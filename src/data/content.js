@@ -9,12 +9,10 @@
 // ============================================================
 import { t } from "../i18n/t";
 
-// Identidad de la nueva marca (rama redesign).
-// monogram.src: archivo oficial del símbolo CA; se dibuja como SVG inline con
-// <use> (vector a cualquier escala) y su geometría nunca se toca.
-// viewBox / ratio: los del archivo (427 × 363).
+// Identidad de la nueva marca.
+// La geometría del símbolo CA no vive aquí: es `public/brand/ca-monogram.svg`
+// y se lee desde `src/brand/monogram.js`. Este archivo es solo contenido.
 export const brand = {
-  monogram: { src: "/brand/ca-monogram.svg", viewBox: "0 0 427 363", ratio: 427 / 363 },
   // título profesional elegido por Christian: igual en ambos idiomas
   role: "Software Engineer & AI Architect",
   statement: t(
@@ -193,10 +191,16 @@ export const experiments = [
 ];
 
 export const profile = {
-  name: "Christian Álvarez",
+  name: "Christian Camilo Álvarez",
   logo: "<CA/>",
   role: "Software Engineer",
   location: "Barranquilla, Colombia",
+  // Formación: la portada la muestra en su franja inferior. Dato aportado
+  // por Christian; el título profesional sigue siendo brand.role.
+  education: {
+    degree: t("Systems Engineer", "Ingeniero de Sistemas"),
+    school: "Universidad de la Costa",
+  },
   year: "2026",
   email: "christian2003cab@gmail.com",
   linkedin: "https://linkedin.com/in/christianalvarez0316",
@@ -240,88 +244,183 @@ export const snapshot = [
 //  sitio anterior y quedan como referencia.
 // ============================================================
 export const featured = [
-  // ---------- 1. FORJA GYM — FEATURED PROJECT (demo desplegada) ----------
+  // ---------- 1. COLOR FACTORY IMPORTACIONES ----------
   {
-    id: "forja",
-    // --- Selected Work (nueva marca) ---
-    name: "Forja Gym",
+    id: "color-factory",
+    name: "Color Factory Importaciones",
     layout: "bleed",
     description: t(
-      "Concept site for a gym with eleven working screens: bookings, payments, a client portal and training calculators.",
-      "Sitio conceptual para un gimnasio con once pantallas funcionales: reservas, pagos, un portal de cliente y calculadoras de entrenamiento."
+      "E-commerce for a printing and product-personalisation company: dynamic catalogue, print-area customisation, tiered pricing and Wompi payments.",
+      "E-commerce para una empresa de impresión y personalización de productos: catálogo dinámico, personalización por zonas de impresión, tarifas escalonadas y pagos con Wompi."
     ),
-    discipline: t("Frontend, design system", "Frontend, sistema de diseño"),
-    crop: "18% 50%",
+    discipline: t("Full stack, e-commerce", "Full stack, e-commerce"),
+    note: t("In production for a real client", "En producción para un cliente real"),
+    crop: "0% 0%",
     alt: t(
-      "Forja Gym landing page: dark gym photo with the headline Forja tu cuerpo y tu carácter and an orange booking button.",
-      "Landing de Forja Gym: foto oscura de un gimnasio con el titular Forja tu cuerpo y tu carácter y un botón naranja de reserva."
+      "Color Factory Importaciones storefront: product catalogue for printing and personalisation with filters and a shopping cart.",
+      "Tienda de Color Factory Importaciones: catálogo de productos de impresión y personalización con filtros y carrito de compras."
     ),
-    hero: true,
-    image: "/projects/forja-gym.webp",
-    path: "~/forja-gym-landing",
-    mark: "Forja",
-    kicker: "Featured project",
-    title: "Forja Gym — Landing",
-    subtitle: "Frontend · Design system · Performance",
+    // Portada: el catálogo con sus filtros, que es por donde entra el cliente.
+    // Antes se abría con la ficha de un producto, un paso más adentro.
+    image: "/projects/Color-Factory/Home-ColorFactory.webp",
+    alt: t(
+      "Color Factory catalogue: the heading PRODUCTOS over the filter sidebar, the family chips and the product grid with prices.",
+      "Catálogo de Color Factory: el titular PRODUCTOS sobre la barra de filtros, los chips de familias y la rejilla de productos con sus precios."
+    ),
+    crop: "50% 0%",
+    path: "~/color-factory",
+    mark: "Color Factory",
+    kicker: "Case study",
+    title: "Color Factory Importaciones",
+    subtitle: "Full Stack · E-commerce · Pasarela de pago",
     meta: [
-      { k: "role", v: t("Design & development · solo", "Diseño y desarrollo · en solitario") },
-      { k: "tech", v: "React · Vite · Tailwind v4" },
+      { k: "role", v: t("Full-stack developer", "Desarrollador full-stack") },
+      { k: "tech", v: "Next.js 16 · React 19 · TypeScript" },
       { k: "year", v: "2026" },
-      { k: "status", v: t("Live demo", "Demo en vivo"), live: true },
+      { k: "status", v: t("In production", "En producción"), live: true },
     ],
-    summary:
-      "Landing de una sola vista para un gimnasio, con once pantallas funcionales navegables —reservas, pagos, portal de cliente y calculadoras—. Pieza de portafolio construida para cuidar el sistema de diseño, el rendimiento y la accesibilidad.",
-    tech: ["React", "Vite", "Tailwind CSS", "Framer Motion", "Swiper"],
-    liveUrl: "https://forja-gym-landing.vercel.app/",
-    repoUrl: "https://github.com/ChristianAB03/forja-gym-landing",
+    summary: t(
+      "E-commerce platform for a printing and personalisation company: dynamic catalogue, per-product customisation with print areas, quantity discounts, Wompi checkout and an admin panel for products, families, orders and banners.",
+      "Plataforma e-commerce para una empresa de impresión y personalización: catálogo dinámico, personalización por producto con zonas de impresión, descuentos por cantidad, checkout con Wompi y panel administrativo de productos, familias, pedidos y banners."
+    ),
+    tech: ["Next.js 16", "React 19", "TypeScript", "Node.js", "Wompi"],
+    liveUrl: "https://colorfactoryimportaciones.com",
     caseStudy: {
       problem: t(
-        "A neighbourhood gym competes with chains that have marketing budgets, and its website is usually a brochure: opening hours, a phone number and little else. The hesitant visitor — will it be packed at that time? will they guide me if I've never trained? — finds no answer and doesn't come back.",
-        "Un gimnasio de barrio compite con cadenas que tienen presupuesto de marketing, y su web suele ser un folleto: horarios, teléfono y poco más. El visitante que duda —¿estará lleno a esa hora?, ¿me sabrán guiar si nunca he entrenado?— no encuentra respuesta y no vuelve."
+        "Selling printed and personalised products online is not selling a catalogue: the price depends on the quantity, the chosen print areas and the finish, and the customer needs to understand what they are buying before paying. Without that, the order ends up being closed over WhatsApp, one message at a time.",
+        "Vender impresión y personalización en línea no es vender un catálogo: el precio depende de la cantidad, de las zonas de impresión elegidas y del acabado, y el cliente necesita entender qué está comprando antes de pagar. Sin eso, el pedido acaba cerrándose por WhatsApp, mensaje a mensaje."
       ),
       overview: t(
-        "Beyond presenting the gym, the page answers, on the site itself, the questions that hold back a sign-up, and turns the curious visitor into a lead. It is a demo project: Forja Gym is a fictional business, and payments and bookings are mock-ups that process nothing.",
-        "Además de presentar el gimnasio, la página resuelve en el propio sitio las dudas que frenan una inscripción y convierte al curioso en un contacto. Es un proyecto de demostración: Forja Gym es un negocio ficticio, y los pagos y reservas son maquetas que no procesan nada."
+        "A store that holds the whole operation: a catalogue organised by families, per-product personalisation with selectable print areas, tiered pricing by quantity, checkout with Wompi and order tracking. The admin side manages products, families, orders, banners and permissions without touching code.",
+        "Una tienda que sostiene toda la operación: catálogo organizado por familias, personalización por producto con selección de zonas de impresión, tarifas escalonadas por cantidad, checkout con Wompi y seguimiento de pedidos. El lado administrativo gestiona productos, familias, pedidos, banners y permisos sin tocar código."
       ),
-      tech: ["React 18", "Vite 6", "Tailwind CSS 4", "Framer Motion 11", "Swiper 11", "Lucide"],
-      features: [
-        t("Visit and trial class booking", "Reserva de visita y clase de prueba"),
-        t("Sign-up and payments (Nequi, Daviplata, PSE, card)", "Inscripción y pagos (Nequi, Daviplata, PSE, tarjeta)"),
-        t("Client portal", "Portal del cliente"),
-        t("Trainer booking", "Reserva de entrenador"),
-        t("Shop and referrals", "Tienda y referidos"),
-        t("Membership freeze", "Congelar membresía"),
-        t("Body assessment (BMI, metabolism, calorie target)", "Diagnóstico corporal (IMC, metabolismo, objetivo calórico)"),
-        t("Routine in 60 seconds", "Rutina en 60 segundos"),
+      // Recorrido de la plataforma. Las medidas son las reales del archivo:
+      // fijan la proporción en CSS y evitan que la caja salte al cargar.
+      gallery: [
+        {
+          src: "/projects/Color-Factory/Home-ColorFactory.webp", srcSet: true, w: 1847, h: 1030,
+          kicker: t("Catalogue", "Catálogo"),
+          title: t("Search by attribute", "Búsqueda por atributos"),
+          text: t(
+            "Fifteen families and combinable filters by colour, size, finish and metal across the catalogue.",
+            "Quince familias y filtros combinables por color, tamaño, acabado y metal sobre todo el catálogo."
+          ),
+        },
+        {
+          src: "/projects/Color-Factory/Producto-Personalizado.webp", w: 1357, h: 1314,
+          kicker: t("Personalisation", "Personalización"),
+          title: t("The order is built step by step", "El pedido se arma paso a paso"),
+          text: t(
+            "Printing, quantity and your own or a commissioned design; the price recalculates at every choice before the cart.",
+            "Impresión, cantidad y diseño propio o encargado; el precio se recalcula en cada elección antes del carrito."
+          ),
+        },
+        {
+          src: "/projects/Color-Factory/Porudcto.webp", w: 1311, h: 872,
+          kicker: t("Product page", "Ficha de producto"),
+          title: t("As many steps as the product needs", "Tantos pasos como pida el producto"),
+          text: t(
+            "The same flow narrows to branding and quantity when the item carries no printing.",
+            "El mismo flujo se reduce a marcado y cantidad cuando el artículo no lleva impresión."
+          ),
+        },
+        {
+          src: "/projects/Color-Factory/Panel-Administrativo.webp", w: 1855, h: 1028,
+          kicker: t("Administration", "Administración"),
+          title: t("The store's day in one screen", "El día de la tienda, en una pantalla"),
+          text: t(
+            "Sold-out references, orders waiting to enter production and sales for the period, ordered by what needs acting on.",
+            "Referencias agotadas, pedidos que esperan entrar a producción y ventas del periodo, ordenados por lo que exige actuar."
+          ),
+        },
+        {
+          src: "/projects/Color-Factory/Gestion-Pedidos.webp", w: 1600, h: 967,
+          kicker: t("Orders", "Pedidos"),
+          title: t("From payment to dispatch", "Del pago al despacho"),
+          text: t(
+            "Payment state and production state kept apart, with delivery or in-store pickup and a tracking guide.",
+            "El estado del cobro y el de la producción, separados, con envío o recogida en local y guía de transporte."
+          ),
+        },
+        {
+          src: "/projects/Color-Factory/Gestion-Inventario.webp", w: 1438, h: 966,
+          kicker: t("Inventory", "Inventario"),
+          title: t("Every movement is recorded", "Todo movimiento queda anotado"),
+          text: t(
+            "Stock by class, ins and outs, and a log of adjustments with the quantity before, after and who made it.",
+            "Existencias por clase, entradas y salidas, y un historial de ajustes con la cantidad anterior, la posterior y quién lo hizo."
+          ),
+        },
+        {
+          src: "/projects/Color-Factory/GestionYEdicion-Produxctos.webp", w: 1596, h: 966,
+          kicker: t("Products", "Productos"),
+          title: t("A catalogue ready to sell", "Catálogo listo para vender"),
+          text: t(
+            "Create and edit by family, flagging what is missing before an item can be sold: price, family or photo.",
+            "Altas y ediciones por familias, avisando de lo que falta para poder vender: precio, familia o fotografía."
+          ),
+        },
       ],
-      contributionLabel: "Qué construí",
+      tech: [
+        "Next.js 16", "React 19", "TypeScript", "CSS",
+        "Node.js", "Wompi", "Render",
+      ],
+      architecture: {
+        label: t("Architecture and deployment", "Arquitectura y despliegue"),
+        nodes: [
+          t("Customer / Administrator", "Cliente / Administrador"),
+          "Next.js 16 · React 19 (SSR)",
+          t("Order and pricing logic · Node.js", "Lógica de pedidos y precios · Node.js"),
+          "Wompi · pasarela de pago",
+        ],
+        note: t(
+          "Deployed on Render, with the custom domain colorfactoryimportaciones.com in front of the color-factory.onrender.com instance. The price is computed on the server from quantity, print areas and tier, so the browser never decides what is charged.",
+          "Desplegada en Render, con el dominio propio colorfactoryimportaciones.com delante de la instancia color-factory.onrender.com. El precio se calcula en el servidor a partir de cantidad, zonas de impresión y escalón, así que el navegador nunca decide lo que se cobra."
+        ),
+      },
+      contributionLabel: t("What I built", "Qué construí"),
       contribution: [
-        t("Token-based design system", "Sistema de diseño con tokens"),
-        t("15 landing sections", "15 secciones de la landing"),
-        t("11 functional screens", "11 pantallas funcionales"),
-        t("Performance budget", "Presupuesto de rendimiento"),
-        t("AA accessibility", "Accesibilidad AA"),
-        t("Live schedule by time zone", "Horario en vivo por zona horaria"),
+        t("Dynamic catalogue organised by product families", "Catálogo dinámico organizado por familias de productos"),
+        t("Personalisation with print-area selection", "Personalización con selección de zonas de impresión"),
+        t("Cart, checkout and Wompi payment integration", "Carrito, checkout e integración de pagos con Wompi"),
+        t("Quantity discounts and tiered pricing", "Descuentos por cantidad y tarifas escalonadas"),
+        t("Admin panel: products, families, orders and banners", "Panel administrativo: productos, familias, pedidos y banners"),
+        t("Permission management and order tracking", "Administración de permisos y seguimiento de pedidos"),
+        t("Automated test suite: 3,069 passing tests", "Suite de pruebas automatizadas: 3.069 pruebas aprobadas"),
       ],
-      technicalDecisions: t(
-        "The whole palette is defined in oklch, not hex: the first value is real perceptual lightness, so the scale stays coherent instead of piling up colours picked by eye. The orange scale rotates the hue from 62 to 40 as it darkens (real light shifts towards red as it dims), and the background uses a warm hue that mimics a gym's tungsten lighting instead of a bluish software black. Tokens live in @theme (Tailwind v4), with no tailwind.config.js: changing a token repaints the entire site.",
-        "Toda la paleta se define en oklch, no en hex: el primer valor es luminosidad perceptual real, así que la escala es coherente en lugar de acumular colores elegidos a ojo. La escala de naranja rota el matiz de 62 a 40 al oscurecer (la luz real tira a rojo al apagarse) y el fondo usa un matiz cálido que imita la iluminación de tungsteno de un gimnasio en vez de un negro azulado de software. Los tokens viven en @theme (Tailwind v4), sin tailwind.config.js: cambiar un token repinta el sitio entero."
-      ),
-      modular: t(
-        "Initial load ≈ 128 KB gzip. The eleven functional screens are split into a separate chunk and load only after the first interaction, preloaded in requestIdleCallback so the first click opens instantly. Swiper stays out of startup — the testimonials mount on the first scroll — and manualChunks splits React, Framer Motion and Swiper so they are cached across deploys.",
-        "Carga inicial ≈ 128 KB gzip. Las once pantallas funcionales se separan en un chunk aparte y se cargan solo tras la primera interacción, con precarga en requestIdleCallback para que el primer clic abra al instante. Swiper no entra en el arranque —los testimonios se montan al primer scroll— y manualChunks separa React, Framer Motion y Swiper para que se cacheen entre despliegues."
-      ),
+      technicalDecisions: [
+        t(
+          "Pricing on the server: quantity, print areas and tier are resolved in one place, so the storefront and the admin panel can never disagree on what an order costs.",
+          "Precio en el servidor: cantidad, zonas de impresión y escalón se resuelven en un solo sitio, de modo que tienda y panel no puedan discrepar sobre lo que cuesta un pedido."
+        ),
+        t(
+          "Catalogue modelled by families rather than flat categories: a new product inherits the print areas and tiers of its family instead of being configured from scratch.",
+          "Catálogo modelado por familias en vez de categorías planas: un producto nuevo hereda zonas de impresión y escalones de su familia en lugar de configurarse desde cero."
+        ),
+        t(
+          "Payments delegated to Wompi: the platform never stores card data and the order only advances when the gateway confirms it.",
+          "Pagos delegados en Wompi: la plataforma no almacena datos de tarjeta y el pedido solo avanza cuando la pasarela confirma."
+        ),
+        t(
+          "TypeScript across the whole surface, from the pricing model to the admin forms: the shapes that travel between catalogue, cart and orders are checked at compile time.",
+          "TypeScript en toda la superficie, del modelo de precios a los formularios del panel: las formas que viajan entre catálogo, carrito y pedidos se comprueban en compilación."
+        ),
+        t(
+          "A test suite of 3,069 cases as a safety net: pricing and checkout are the parts where a regression costs money, so they are the most covered.",
+          "Suite de 3.069 pruebas como red de seguridad: precios y checkout son las partes donde una regresión cuesta dinero, y son las más cubiertas."
+        ),
+      ],
       learnings: [
-        t("prefers-reduced-motion in two layers (CSS + MotionConfig)", "prefers-reduced-motion en dos capas (CSS + MotionConfig)"),
-        t("Parallax that animates only translateY (GPU compositing)", "Parallax que anima solo translateY (composición en GPU)"),
-        t("Correct time zone with Intl.DateTimeFormat", "Zona horaria correcta con Intl.DateTimeFormat"),
-        t("Contrast verified token by token (AA)", "Contraste verificado token por token (AA)"),
-        t("Modals with focus trapping and restoration", "Modales con foco atrapado y restauración"),
+        t("Modelling variable pricing (quantity, areas, tiers) without duplicating rules", "Modelar precios variables (cantidad, zonas, escalones) sin duplicar reglas"),
+        t("Integrating a payment gateway and handling its states end to end", "Integrar una pasarela de pago y manejar sus estados de extremo a extremo"),
+        t("Building an admin panel that a non-technical team can actually operate", "Construir un panel que un equipo no técnico pueda operar de verdad"),
+        t("Next.js 16 and React 19 in a real production deployment", "Next.js 16 y React 19 en un despliegue real en producción"),
+        t("Sustaining a large automated test suite as the product grows", "Sostener una suite de pruebas amplia mientras el producto crece"),
       ],
     },
   },
 
-  // ---------- 2. VITRINA EMPRESARIAL — case study ----------
+  // ---------- 2. SOLEDAD CONECTA (Vitrina Empresarial Digital) ----------
   {
     id: "vitrina",
     // --- Selected Work (nueva marca) ---
@@ -331,26 +430,33 @@ export const featured = [
       "Digital showcase for entrepreneurs in Soledad, with business profiles, product catalogues and an admin platform.",
       "Vitrina digital para emprendedores de Soledad, con perfiles de negocio, catálogos de productos y una plataforma de administración."
     ),
-    discipline: t("Frontend, team of four", "Frontend, equipo de cuatro"),
+    discipline: t("Frontend lead, team of four", "Liderazgo frontend, equipo de cuatro"),
     note: t("Winner, Hackathon Soledad 2026", "Ganador, Hackathon Soledad 2026"),
     crop: "50% 0%",
     alt: t(
       "Soledad Conecta home page: search for local businesses, category filters and a grid of entrepreneur profiles.",
       "Página de inicio de Soledad Conecta: buscador de negocios locales, filtros por categoría y una cuadrícula de perfiles de emprendedores."
     ),
-    image: "/projects/soledad_conecta.webp",
+    // Portada: el escaparate público, que es la cara de la plataforma. La
+    // captura anterior mostraba una versión previa del mismo home.
+    image: "/projects/soledad-conecta/Home.webp",
+    alt: t(
+      "Soledad Conecta storefront: the heading Descubre los mejores emprendimientos de Soledad over a photo of the town hall, with category filters and a grid of local products.",
+      "Escaparate de Soledad Conecta: el titular Descubre los mejores emprendimientos de Soledad sobre una foto de la alcaldía, con los filtros por categoría y la rejilla de productos locales."
+    ),
+    crop: "50% 0%",
     path: "~/soledad-conecta",
     mark: "Soledad",
     kicker: "Hackathon winner",
     title: "Vitrina Empresarial Digital",
-    subtitle: "Frontend Developer · Equipo de 4",
+    subtitle: "Líder de Desarrollo Frontend · Equipo de 4",
     award: "#1 Winner",
     awardContext: "Hackathon Soledad 2026",
     meta: [
-      { k: "role", v: t("Frontend · Admin dashboard", "Frontend · Panel de administración") },
+      { k: "role", v: t("Frontend lead · Admin dashboard", "Líder frontend · Panel de administración") },
       { k: "tech", v: "React · Express · MySQL" },
       { k: "year", v: "2026" },
-      { k: "status", v: t("Live", "En línea"), live: true },
+      { k: "status", v: t("Finished", "Finalizado") },
     ],
     badges: [
       { icon: "trophy", label: "Hackathon Winner" },
@@ -365,6 +471,64 @@ export const featured = [
         "A digital platform designed to boost the visibility of entrepreneurs in the municipality of Soledad through business profiles, a product catalogue, interaction metrics and administrative management.",
         "Plataforma digital diseñada para impulsar la visibilidad de emprendedores del municipio de Soledad mediante perfiles empresariales, catálogo de productos, métricas de interacción y gestión administrativa."
       ),
+      // Recorrido de la plataforma. Las medidas son las reales del archivo:
+      // fijan la proporción en CSS y evitan que la caja salte al cargar.
+      gallery: [
+        {
+          src: "/projects/soledad-conecta/Home.webp", srcSet: true, w: 1675, h: 939,
+          kicker: t("Public storefront", "Vitrina pública"),
+          title: t("The municipality's catalogue", "El catálogo del municipio"),
+          text: t(
+            "Every registered business in one window, with search and category filters over the whole catalogue.",
+            "Todos los emprendimientos registrados en una sola ventana, con buscador y filtros por categoría sobre el catálogo completo."
+          ),
+        },
+        {
+          src: "/projects/soledad-conecta/Producto-Ejemplo.webp", w: 1472, h: 1069,
+          kicker: t("Product page", "Ficha de producto"),
+          title: t("From catalogue to contact", "Del catálogo al contacto"),
+          text: t(
+            "Gallery, description and price, with direct WhatsApp contact and reviews behind a captcha.",
+            "Galería, descripción y precio, con contacto directo por WhatsApp y reseñas protegidas con captcha."
+          ),
+        },
+        {
+          src: "/projects/soledad-conecta/Panel-Emprendedor.webp", w: 2506, h: 1391,
+          kicker: t("Business dashboard", "Panel del emprendedor"),
+          title: t("Each business runs its own store", "Cada negocio lleva su tienda"),
+          text: t(
+            "Products, clicks and store status at a glance, with the approval flow and the corrections the admin has requested.",
+            "Productos, clics y estado de la tienda de un vistazo, con el flujo de aprobación y las correcciones que pide el administrador."
+          ),
+        },
+        {
+          src: "/projects/soledad-conecta/Panel_Administrador.webp", w: 2504, h: 1392,
+          kicker: t("Control centre", "Centro de control"),
+          title: t("Moderation and alerts", "Moderación y alertas"),
+          text: t(
+            "Users, businesses and PQRS in one view, with the product review queue and the week's rankings.",
+            "Usuarios, emprendimientos y PQRS en una sola vista, con la cola de revisión de productos y los destacados de la semana."
+          ),
+        },
+        {
+          src: "/projects/soledad-conecta/Metricas-Administrador.webp", w: 2498, h: 1393,
+          kicker: t("Global metrics", "Métricas globales"),
+          title: t("The platform at work", "La plataforma en acción"),
+          text: t(
+            "Clicks by channel, store ranking, category split and weekly traffic, exportable to Excel and PDF.",
+            "Clics por canal, ranking de tiendas, reparto por categorías y visitas por semana, exportables a Excel y PDF."
+          ),
+        },
+        {
+          src: "/projects/soledad-conecta/Responsive.webp", w: 443, h: 955,
+          kicker: t("Responsive", "Responsive"),
+          title: t("Administration on the phone", "La administración, en el teléfono"),
+          text: t(
+            "The same control centre on mobile, with the whole menu in a side drawer.",
+            "El mismo centro de control en móvil, con el menú completo en un panel lateral."
+          ),
+        },
+      ],
       tech: ["React", "Node.js", "Express", "MySQL", "JWT"],
       contributionLabel: "Mi responsabilidad principal",
       contribution: [
@@ -405,113 +569,7 @@ export const featured = [
     },
   },
 
-  // ---------- 3. LEGAL AI ----------
-  {
-    id: "legal-ai",
-    // --- Selected Work (nueva marca) ---
-    name: "AI Legal Review",
-    layout: "type",
-    description: t(
-      "Reviews administrative acts before signing. AI classifies each case and runs a specialised legal analysis inside the client's email workflow.",
-      "Revisa actos administrativos antes de la firma. La IA clasifica cada caso y ejecuta un análisis jurídico especializado dentro del flujo de correo del cliente."
-    ),
-    discipline: t("Architecture, backend, AI", "Arquitectura, backend, IA"),
-    note: t("Built for a real client", "Construido para un cliente real"),
-    crop: "52% 42%",
-    alt: t(
-      "Make scenario behind the legal review system: an email trigger branching into a column of automated steps.",
-      "Escenario de Make detrás del sistema de revisión jurídica: un disparador de correo que se ramifica en una columna de pasos automatizados."
-    ),
-    image: "/projects/automatizacion.webp",
-    path: "~/legal-ai",
-    mark: "Legal AI",
-    kicker: "Case study",
-    title: "AI-Powered Legal Review System",
-    subtitle: "Arquitectura · Backend · Integración de IA",
-    status: "En desarrollo para cliente real",
-    meta: [
-      { k: "role", v: t("Architecture · Backend · AI", "Arquitectura · Backend · IA") },
-      { k: "tech", v: "Python · Flask · OpenAI" },
-      { k: "year", v: "2025-2026" },
-      { k: "status", v: t("In development", "En desarrollo") },
-    ],
-    summary:
-      "Sistema que automatiza la revisión jurídica preventiva de actos administrativos antes de la firma, reduciendo tiempo y errores mediante clasificación y análisis especializado con IA.",
-    repoUrl: "https://github.com/ChristianAB03/juridico-service",
-    tech: ["Python", "Flask", "OpenAI API", "Make", "Railway"],
-    caseStudy: {
-      problem: t(
-        "Reduce the time and errors in the preventive legal review of administrative acts before signing.",
-        "Reducir el tiempo y los errores en la revisión jurídica preventiva de actos administrativos antes de la firma."
-      ),
-      tech: ["Python", "Flask", "OpenAI API", "Make", "Railway", "Gmail", "Dropbox"],
-      architecture: {
-        label: t("System flow", "Flujo del sistema"),
-        nodes: [
-          t("Incoming email", "Correo recibido"),
-          "Gmail",
-          "Make",
-          "Flask (Railway)",
-          t("AI classification", "Clasificación IA"),
-          t("Specialised AI analysis", "Análisis IA especializado"),
-          "JSON",
-          "Dropbox",
-          t("Lawyer", "Abogado"),
-        ],
-        note: t(
-          "Conceptual end-to-end flow, from the incoming email to the result delivered to the lawyer.",
-          "Flujo conceptual de extremo a extremo, del correo de entrada al resultado entregado al abogado."
-        ),
-      },
-      features: [
-        t("Automatic case classification", "Clasificación automática de casos"),
-        t("Legal data extraction", "Extracción de datos jurídicos"),
-        t("Specialised analysis by category", "Análisis especializado por categoría"),
-        t(
-          "Analysis and comparison of the data needed to review the case",
-          "Análisis y comparación de los datos necesarios para la revisión del caso"
-        ),
-        t("Inconsistency detection", "Detección de inconsistencias"),
-        t("Automatic organisation of results", "Organización automática de resultados"),
-      ],
-      delivers: [
-        t("Automatic classification", "Clasificación automática"),
-        t("Structured legal analysis", "Análisis jurídico estructurado"),
-        t("Data extraction", "Extracción de datos"),
-        t("Recommendations", "Recomendaciones"),
-        t(
-          "Suggested opinion for the lawyer, who makes the final decision",
-          "Concepto sugerido para el abogado, que toma la decisión final"
-        ),
-        t("Automatic organisation in Dropbox", "Organización automática en Dropbox"),
-      ],
-      contribution: [
-        t("Architecture design", "Diseño de arquitectura"),
-        t("Flask microservice development", "Desarrollo del microservicio Flask"),
-        t("OpenAI integration", "Integración OpenAI"),
-        t("Prompt engineering", "Ingeniería de prompts"),
-        t("Make integration", "Integración Make"),
-        t("Deployment on Railway", "Despliegue en Railway"),
-      ],
-      technicalDecisions: t(
-        "No web interface was built because the client already used Gmail and Dropbox in their daily workflow. The solution was designed to fit into the existing process instead of forcing the user to learn a new tool.",
-        "No se desarrolló una interfaz web porque el cliente ya utilizaba Gmail y Dropbox en su flujo diario. La solución fue diseñada para integrarse al proceso existente en lugar de obligar al usuario a aprender una nueva herramienta."
-      ),
-      modular: t(
-        "Each case type uses specialised legal prompts. The system makes two independent calls to OpenAI — classification and specialised analysis — which significantly improves accuracy compared with a single generic analysis.",
-        "Cada tipo de caso utiliza prompts jurídicos especializados. El sistema realiza dos llamadas independientes a OpenAI —clasificación y análisis especializado—, lo que mejora significativamente la precisión frente a un único análisis genérico."
-      ),
-      learnings: [
-        t("Integrating AI into real processes", "Integración de IA en procesos reales"),
-        t("Document automation", "Automatización documental"),
-        t("Hybrid no-code + code architectures", "Arquitecturas híbridas no-code + código"),
-        t("Prompt engineering", "Ingeniería de prompts"),
-        t("Building for real clients", "Desarrollo para clientes reales"),
-      ],
-    },
-  },
-
-  // ---------- 4. APPARCACUC — case study full-stack ----------
+  // ---------- 3. APPARCACUC ----------
   {
     id: "apparcacuc",
     // --- Selected Work (nueva marca) ---
@@ -629,6 +687,193 @@ export const featured = [
       ],
     },
   },
+
+  // ---------- 4. JURIDICO-SERVICE ----------
+  {
+    id: "legal-ai",
+    // --- Selected Work (nueva marca) ---
+    name: "JURIDICO-SERVICE",
+    layout: "type",
+    description: t(
+      "Reviews administrative acts before signing. AI classifies each case and runs a specialised legal analysis inside the client's email workflow.",
+      "Revisa actos administrativos antes de la firma. La IA clasifica cada caso y ejecuta un análisis jurídico especializado dentro del flujo de correo del cliente."
+    ),
+    discipline: t("Architecture, backend, AI", "Arquitectura, backend, IA"),
+    note: t("Built for a real client", "Construido para un cliente real"),
+    crop: "52% 42%",
+    alt: t(
+      "Make scenario behind the legal review system: an email trigger branching into a column of automated steps.",
+      "Escenario de Make detrás del sistema de revisión jurídica: un disparador de correo que se ramifica en una columna de pasos automatizados."
+    ),
+    image: "/projects/automatizacion.webp",
+    path: "~/legal-ai",
+    mark: "Jurídico",
+    kicker: "Case study",
+    title: "JURIDICO-SERVICE — Clasificación documental jurídica",
+    subtitle: "Backend · Integración de sistemas · IA",
+    status: "En consolidación y validación institucional",
+    meta: [
+      { k: "role", v: t("Backend · Systems integration", "Backend · Integración de sistemas") },
+      { k: "tech", v: "Python · Flask · OpenAI" },
+      { k: "year", v: "2025-2026" },
+      { k: "status", v: t("In consolidation", "En consolidación") },
+    ],
+    summary:
+      "Sistema que automatiza la revisión jurídica preventiva de actos administrativos antes de la firma, reduciendo tiempo y errores mediante clasificación y análisis especializado con IA.",
+    repoUrl: "https://github.com/ChristianAB03/juridico-service",
+    tech: ["Python", "Flask", "OpenAI API", "Make", "Gmail API", "Dropbox", "Railway"],
+    caseStudy: {
+      problem: t(
+        "Reduce the time and errors in the preventive legal review of administrative acts before signing.",
+        "Reducir el tiempo y los errores en la revisión jurídica preventiva de actos administrativos antes de la firma."
+      ),
+      tech: ["Python", "Flask", "OpenAI API", "Make", "Railway", "Gmail", "Dropbox"],
+      architecture: {
+        label: t("System flow", "Flujo del sistema"),
+        nodes: [
+          t("Incoming email", "Correo recibido"),
+          "Gmail",
+          "Make",
+          "Flask (Railway)",
+          t("AI classification", "Clasificación IA"),
+          t("Specialised AI analysis", "Análisis IA especializado"),
+          "JSON",
+          "Dropbox",
+          t("Lawyer", "Abogado"),
+        ],
+        note: t(
+          "Conceptual end-to-end flow, from the incoming email to the result delivered to the lawyer.",
+          "Flujo conceptual de extremo a extremo, del correo de entrada al resultado entregado al abogado."
+        ),
+      },
+      features: [
+        t("Automatic case classification", "Clasificación automática de casos"),
+        t("Legal data extraction", "Extracción de datos jurídicos"),
+        t("Specialised analysis by category", "Análisis especializado por categoría"),
+        t(
+          "Analysis and comparison of the data needed to review the case",
+          "Análisis y comparación de los datos necesarios para la revisión del caso"
+        ),
+        t("Inconsistency detection", "Detección de inconsistencias"),
+        t("Automatic organisation of results", "Organización automática de resultados"),
+      ],
+      delivers: [
+        t("Automatic classification", "Clasificación automática"),
+        t("Structured legal analysis", "Análisis jurídico estructurado"),
+        t("Data extraction", "Extracción de datos"),
+        t("Recommendations", "Recomendaciones"),
+        t(
+          "Suggested opinion for the lawyer, who makes the final decision",
+          "Concepto sugerido para el abogado, que toma la decisión final"
+        ),
+        t("Automatic organisation in Dropbox", "Organización automática en Dropbox"),
+      ],
+      contribution: [
+        t("Architecture design", "Diseño de arquitectura"),
+        t("Flask microservice development", "Desarrollo del microservicio Flask"),
+        t("OpenAI integration", "Integración OpenAI"),
+        t("Prompt engineering", "Ingeniería de prompts"),
+        t("Make integration", "Integración Make"),
+        t("Deployment on Railway", "Despliegue en Railway"),
+      ],
+      technicalDecisions: t(
+        "No web interface was built because the client already used Gmail and Dropbox in their daily workflow. The solution was designed to fit into the existing process instead of forcing the user to learn a new tool.",
+        "No se desarrolló una interfaz web porque el cliente ya utilizaba Gmail y Dropbox en su flujo diario. La solución fue diseñada para integrarse al proceso existente en lugar de obligar al usuario a aprender una nueva herramienta."
+      ),
+      modular: t(
+        "Each case type uses specialised legal prompts. The system makes two independent calls to OpenAI — classification and specialised analysis — which significantly improves accuracy compared with a single generic analysis.",
+        "Cada tipo de caso utiliza prompts jurídicos especializados. El sistema realiza dos llamadas independientes a OpenAI —clasificación y análisis especializado—, lo que mejora significativamente la precisión frente a un único análisis genérico."
+      ),
+      learnings: [
+        t("Integrating AI into real processes", "Integración de IA en procesos reales"),
+        t("Document automation", "Automatización documental"),
+        t("Hybrid no-code + code architectures", "Arquitecturas híbridas no-code + código"),
+        t("Prompt engineering", "Ingeniería de prompts"),
+        t("Building for real clients", "Desarrollo para clientes reales"),
+      ],
+    },
+  },
+
+  // ---------- 5. FORJA GYM ----------
+  {
+    id: "forja",
+    // --- Selected Work (nueva marca) ---
+    name: "Forja Gym",
+    layout: "bleed",
+    description: t(
+      "Concept site for a gym with eleven working screens: bookings, payments, a client portal and training calculators.",
+      "Sitio conceptual para un gimnasio con once pantallas funcionales: reservas, pagos, un portal de cliente y calculadoras de entrenamiento."
+    ),
+    discipline: t("Frontend, design system", "Frontend, sistema de diseño"),
+    crop: "18% 50%",
+    alt: t(
+      "Forja Gym landing page: dark gym photo with the headline Forja tu cuerpo y tu carácter and an orange booking button.",
+      "Landing de Forja Gym: foto oscura de un gimnasio con el titular Forja tu cuerpo y tu carácter y un botón naranja de reserva."
+    ),
+    hero: true,
+    image: "/projects/forja-gym.webp",
+    path: "~/forja-gym-landing",
+    mark: "Forja",
+    kicker: "Featured project",
+    title: "Forja Gym — Landing",
+    subtitle: "Frontend · Design system · Performance",
+    meta: [
+      { k: "role", v: t("Design & development · solo", "Diseño y desarrollo · en solitario") },
+      { k: "tech", v: "React · Vite · Tailwind v4" },
+      { k: "year", v: "2026" },
+      { k: "status", v: t("Live demo", "Demo en vivo"), live: true },
+    ],
+    summary:
+      "Landing de una sola vista para un gimnasio, con once pantallas funcionales navegables —reservas, pagos, portal de cliente y calculadoras—. Pieza de portafolio construida para cuidar el sistema de diseño, el rendimiento y la accesibilidad.",
+    tech: ["React", "Vite", "Tailwind CSS", "Framer Motion", "Swiper"],
+    liveUrl: "https://forja-gym-landing.vercel.app/",
+    repoUrl: "https://github.com/ChristianAB03/forja-gym-landing",
+    caseStudy: {
+      problem: t(
+        "A neighbourhood gym competes with chains that have marketing budgets, and its website is usually a brochure: opening hours, a phone number and little else. The hesitant visitor — will it be packed at that time? will they guide me if I've never trained? — finds no answer and doesn't come back.",
+        "Un gimnasio de barrio compite con cadenas que tienen presupuesto de marketing, y su web suele ser un folleto: horarios, teléfono y poco más. El visitante que duda —¿estará lleno a esa hora?, ¿me sabrán guiar si nunca he entrenado?— no encuentra respuesta y no vuelve."
+      ),
+      overview: t(
+        "Beyond presenting the gym, the page answers, on the site itself, the questions that hold back a sign-up, and turns the curious visitor into a lead. It is a demo project: Forja Gym is a fictional business, and payments and bookings are mock-ups that process nothing.",
+        "Además de presentar el gimnasio, la página resuelve en el propio sitio las dudas que frenan una inscripción y convierte al curioso en un contacto. Es un proyecto de demostración: Forja Gym es un negocio ficticio, y los pagos y reservas son maquetas que no procesan nada."
+      ),
+      tech: ["React 18", "Vite 6", "Tailwind CSS 4", "Framer Motion 11", "Swiper 11", "Lucide"],
+      features: [
+        t("Visit and trial class booking", "Reserva de visita y clase de prueba"),
+        t("Sign-up and payments (Nequi, Daviplata, PSE, card)", "Inscripción y pagos (Nequi, Daviplata, PSE, tarjeta)"),
+        t("Client portal", "Portal del cliente"),
+        t("Trainer booking", "Reserva de entrenador"),
+        t("Shop and referrals", "Tienda y referidos"),
+        t("Membership freeze", "Congelar membresía"),
+        t("Body assessment (BMI, metabolism, calorie target)", "Diagnóstico corporal (IMC, metabolismo, objetivo calórico)"),
+        t("Routine in 60 seconds", "Rutina en 60 segundos"),
+      ],
+      contributionLabel: "Qué construí",
+      contribution: [
+        t("Token-based design system", "Sistema de diseño con tokens"),
+        t("15 landing sections", "15 secciones de la landing"),
+        t("11 functional screens", "11 pantallas funcionales"),
+        t("Performance budget", "Presupuesto de rendimiento"),
+        t("AA accessibility", "Accesibilidad AA"),
+        t("Live schedule by time zone", "Horario en vivo por zona horaria"),
+      ],
+      technicalDecisions: t(
+        "The whole palette is defined in oklch, not hex: the first value is real perceptual lightness, so the scale stays coherent instead of piling up colours picked by eye. The orange scale rotates the hue from 62 to 40 as it darkens (real light shifts towards red as it dims), and the background uses a warm hue that mimics a gym's tungsten lighting instead of a bluish software black. Tokens live in @theme (Tailwind v4), with no tailwind.config.js: changing a token repaints the entire site.",
+        "Toda la paleta se define en oklch, no en hex: el primer valor es luminosidad perceptual real, así que la escala es coherente en lugar de acumular colores elegidos a ojo. La escala de naranja rota el matiz de 62 a 40 al oscurecer (la luz real tira a rojo al apagarse) y el fondo usa un matiz cálido que imita la iluminación de tungsteno de un gimnasio en vez de un negro azulado de software. Los tokens viven en @theme (Tailwind v4), sin tailwind.config.js: cambiar un token repinta el sitio entero."
+      ),
+      modular: t(
+        "Initial load ≈ 128 KB gzip. The eleven functional screens are split into a separate chunk and load only after the first interaction, preloaded in requestIdleCallback so the first click opens instantly. Swiper stays out of startup — the testimonials mount on the first scroll — and manualChunks splits React, Framer Motion and Swiper so they are cached across deploys.",
+        "Carga inicial ≈ 128 KB gzip. Las once pantallas funcionales se separan en un chunk aparte y se cargan solo tras la primera interacción, con precarga en requestIdleCallback para que el primer clic abra al instante. Swiper no entra en el arranque —los testimonios se montan al primer scroll— y manualChunks separa React, Framer Motion y Swiper para que se cacheen entre despliegues."
+      ),
+      learnings: [
+        t("prefers-reduced-motion in two layers (CSS + MotionConfig)", "prefers-reduced-motion en dos capas (CSS + MotionConfig)"),
+        t("Parallax that animates only translateY (GPU compositing)", "Parallax que anima solo translateY (composición en GPU)"),
+        t("Correct time zone with Intl.DateTimeFormat", "Zona horaria correcta con Intl.DateTimeFormat"),
+        t("Contrast verified token by token (AA)", "Contraste verificado token por token (AA)"),
+        t("Modals with focus trapping and restoration", "Modales con foco atrapado y restauración"),
+      ],
+    },
+  },
 ];
 
 // ============================================================
@@ -646,16 +891,16 @@ export const experience = [
     id: "freelance",
     period: t("2024 — Present", "2024 — Presente"),
     current: true,
-    company: "Freelance",
+    company: t("Independent projects", "Proyectos independientes"),
     logos: [{ id: "freelance", src: "/brand/logos/freelance-workspace.webp" }],
-    role: "Software Engineer",
+    role: t("Project-based full-stack development", "Desarrollo full-stack por proyectos"),
     image: "",
     kicker: "Independent work",
-    title: "Freelance Software Engineering",
-    subtitle: "Software Engineer · Proyectos para clientes reales",
+    title: t("Independent projects", "Proyectos independientes"),
+    subtitle: t("Projects for real clients", "Proyectos para clientes reales"),
     summary: t(
-      "Alongside my roles, I independently build web applications and AI solutions for real clients — including an automation system for legal review — taking care of architecture, development and deployment.",
-      "En paralelo a mis roles, desarrollo aplicaciones web y soluciones con IA para clientes reales de forma independiente —incluido un sistema de automatización para revisión jurídica—, encargándome de la arquitectura, el desarrollo y el despliegue."
+      "Projects I have built on my own account, alongside my professional roles: web applications and AI solutions for real clients — including an automation system for legal review — taking care of architecture, development and deployment.",
+      "Proyectos que he construido por mi cuenta, en paralelo a mis roles profesionales: aplicaciones web y soluciones con IA para clientes reales —incluido un sistema de automatización para revisión jurídica—, encargándome de la arquitectura, el desarrollo y el despliegue."
     ),
     highlights: [
       { n: "AI", l: "automation systems" },
@@ -743,7 +988,7 @@ export const experience = [
   // ---------- SANDS S.A.S ----------
   {
     id: "sands",
-    period: t("Jul — Dec 2024", "Jul — Dic 2024"),
+    period: t("Jul 2024 — Jan 2025", "Jul 2024 — Ene 2025"),
     current: false,
     company: "SANDS S.A.S",
     logos: [{ id: "sands", src: "/brand/logos/sands.webp" }],
@@ -863,50 +1108,140 @@ export const building = [
 // ============================================================
 export const stack = [
   {
+    cat: t("Languages", "Lenguajes"),
+    items: [
+      { n: "JavaScript", d: t("ES6+, async and DOM", "ES6+, asincron\u00eda y DOM") },
+      { n: "TypeScript", d: t("Strict typing in enterprise apps", "Tipado estricto en apps empresariales") },
+      { n: "Python", d: t("Services, scripting and automation", "Servicios, scripting y automatizaci\u00f3n") },
+      { n: "SQL", d: t("Joins, aggregation and tuning", "Joins, agregaciones y optimizaci\u00f3n") },
+      { n: "Java", d: t("Object-oriented foundations", "Fundamentos de programaci\u00f3n orientada a objetos") },
+    ],
+  },
+  {
     cat: "Frontend",
     items: [
-      { n: "React", d: "Arquitectura por componentes, hooks y estado" },
-      { n: "TypeScript", d: "Tipado estricto en aplicaciones empresariales" },
-      { n: "JavaScript", d: "ES6+, asincronía y manipulación del DOM" },
-      { n: "HTML / CSS", d: "Maquetación accesible y responsive" },
+      { n: "React", d: t("Component architecture, hooks and state", "Arquitectura por componentes, hooks y estado") },
+      { n: "Next.js", d: t("Server rendering and routing", "Renderizado en servidor y enrutado") },
+      { n: "HTML5", d: t("Semantic, accessible markup", "Marcado sem\u00e1ntico y accesible") },
+      { n: "CSS3", d: t("Responsive layout and design systems", "Maquetaci\u00f3n responsive y sistemas de dise\u00f1o") },
+      { n: "Tailwind CSS", d: t("Utility-first styling", "Estilado por utilidades") },
     ],
   },
   {
     cat: "Backend",
     items: [
-      { n: "Python", d: "Servicios, scripting y automatización" },
-      { n: "Flask", d: "Microservicios REST ligeros en producción" },
-      { n: "Node.js", d: "APIs y herramientas de servidor" },
-      { n: "Express", d: "Rutas, middleware y autenticación con JWT" },
-      { n: "REST APIs", d: "Diseño e integración de endpoints" },
+      { n: "Node.js", d: t("APIs and server tooling", "APIs y herramientas de servidor") },
+      { n: "Express", d: t("Routing, middleware and auth", "Rutas, middleware y autenticaci\u00f3n") },
+      { n: "Flask", d: t("Lightweight REST microservices", "Microservicios REST ligeros") },
     ],
   },
   {
-    cat: t("AI", "IA"),
+    cat: t("Databases", "Bases de datos"),
     items: [
-      { n: "OpenAI API", d: "Clasificación y análisis documental con LLMs" },
-      { n: t("Prompt engineering", "Ingeniería de prompts"), d: "Prompts especializados por dominio" },
-      { n: t("AI integrations", "Integraciones de IA"), d: "IA embebida en flujos de trabajo reales" },
-      { n: "Make", d: "Orquestación híbrida no-code + código" },
+      { n: "MySQL", d: t("Relational modelling and queries", "Modelado relacional y consultas") },
+      { n: "MongoDB", d: t("Documents, Mongoose and Atlas", "Documentos, Mongoose y Atlas") },
+      { n: "Azure SQL", d: t("Managed database in the cloud", "Base de datos gestionada en la nube") },
     ],
   },
   {
-    cat: t("Data", "Datos"),
+    cat: t("APIs & integration", "APIs e integraci\u00f3n"),
     items: [
-      { n: "MySQL", d: "Modelado relacional y consultas" },
-      { n: "SQL", d: "Joins, agregaciones y optimización" },
-      { n: "Azure SQL", d: "Base de datos gestionada en la nube" },
+      { n: "REST APIs", d: t("Endpoint design and integration", "Dise\u00f1o e integraci\u00f3n de endpoints") },
+      { n: "OpenAI API", d: t("Document classification and analysis", "Clasificaci\u00f3n y an\u00e1lisis documental") },
+      { n: "JWT", d: t("Authentication and role-based access", "Autenticaci\u00f3n y acceso por roles") },
     ],
   },
   {
-    cat: t("Tools", "Herramientas"),
+    cat: t("Automation", "Automatizaci\u00f3n"),
     items: [
-      { n: "Git & GitHub", d: "Ramas, pull requests y revisión de código" },
-      { n: "SharePoint", d: "Aplicaciones internas corporativas" },
-      { n: "Power Automate", d: "Flujos de negocio automatizados" },
-      { n: "Railway", d: "Despliegue de servicios backend" },
-      { n: "Figma", d: "Traducción de diseño a interfaz" },
+      { n: "Power Automate", d: t("Automated business flows", "Flujos de negocio automatizados") },
+      { n: "Make", d: t("Hybrid no-code + code orchestration", "Orquestaci\u00f3n h\u00edbrida no-code + c\u00f3digo") },
     ],
+  },
+  {
+    cat: t("Enterprise tools", "Herramientas empresariales"),
+    items: [
+      { n: "Power Platform", d: t("Internal corporate applications", "Aplicaciones internas corporativas") },
+      { n: "SharePoint", d: t("Lists, sites and internal apps", "Listas, sitios y apps internas") },
+      { n: "Power BI", d: t("Interactive dashboards", "Dashboards interactivos") },
+      { n: "Excel", d: t("Data handling and reporting", "Tratamiento de datos e informes") },
+    ],
+  },
+  {
+    cat: t("Development tools", "Herramientas de desarrollo"),
+    items: [
+      { n: "Git", d: t("Branches, history and code review", "Ramas, historial y revisi\u00f3n de c\u00f3digo") },
+      { n: "GitHub", d: t("Pull requests and collaboration", "Pull requests y colaboraci\u00f3n") },
+      { n: "Vercel", d: t("Frontend deployment", "Despliegue de frontend") },
+      { n: "Render", d: t("Application and service hosting", "Alojamiento de aplicaciones y servicios") },
+      { n: "Railway", d: t("Backend service deployment", "Despliegue de servicios backend") },
+    ],
+  },
+];
+
+// ============================================================
+//  FORMACIoN, IDIOMAS, HABILIDADES PERSONALES Y RECONOCIMIENTOS.
+//  Datos aportados por Christian. Los nombres oficiales de instituciones
+//  y titulaciones no se traducen.
+// ============================================================
+export const education = [
+  {
+    id: "cuc",
+    degree: t("Systems Engineering", "Ingenier\u00eda de Sistemas"),
+    school: "Universidad de la Costa (CUC)",
+    period: "2021 — 2026",
+    kind: t("University degree", "Formaci\u00f3n universitaria"),
+    main: true,
+  },
+  {
+    id: "mintic",
+    degree: t(
+      "Technical Diploma in Computer Systems — Software Development",
+      "T\u00e9cnico Laboral en Sistemas Inform\u00e1ticos — Desarrollo de Software"
+    ),
+    school: "MINTIC · Dev Evolution",
+    period: "2026",
+    kind: t("Complementary training", "Formaci\u00f3n complementaria"),
+  },
+  {
+    id: "industria40",
+    degree: t(
+      "Postgraduate course in Software Technologies for Industry 4.0",
+      "Diplomado en Tecnolog\u00edas de Software para la Industria 4.0"
+    ),
+    school: "Universidad de la Costa",
+    period: "2026",
+    kind: t("Complementary training", "Formaci\u00f3n complementaria"),
+  },
+];
+
+export const languages = [
+  { id: "es", name: t("Spanish", "Espa\u00f1ol"), level: t("Native", "Nativo"), code: "ES" },
+  { id: "en", name: t("English", "Ingl\u00e9s"), level: t("B2 — Upper intermediate", "B2 — Intermedio alto"), code: "EN" },
+];
+
+export const softSkills = [
+  t("Analytical thinking", "Pensamiento anal\u00edtico"),
+  t("Problem solving", "Resoluci\u00f3n de problemas"),
+  t("Teamwork", "Trabajo en equipo"),
+  t("Adaptability", "Adaptabilidad"),
+  t("Continuous learning", "Aprendizaje continuo"),
+  t("Effective communication", "Comunicaci\u00f3n efectiva"),
+];
+
+// El reconocimiento enlaza al case study que ya existe en Proyectos
+// (project: id de `featured`), en vez de repetir su contenido.
+export const awards = [
+  {
+    id: "hackathon-soledad",
+    place: t("First place", "Primer lugar"),
+    title: "Hackathon Soledad 2026",
+    project: "vitrina",
+    projectName: "Soledad Conecta",
+    description: t(
+      "I led the frontend development of Soledad Conecta, a digital platform to boost the businesses of the municipality of Soledad, with a team of four.",
+      "Lider\u00e9 el desarrollo frontend de Soledad Conecta, una plataforma digital orientada a impulsar los emprendimientos del municipio de Soledad, junto con un equipo de cuatro integrantes."
+    ),
   },
 ];
 

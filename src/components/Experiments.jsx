@@ -2,6 +2,7 @@ import { useRef } from "react";
 import { motion, useInView, useReducedMotion } from "framer-motion";
 import { useContent, useUI } from "../i18n";
 import Monogram from "./Monogram";
+import { RATIO } from "../brand/monogram";
 import Reveal from "./Reveal";
 import Disclosure from "./Disclosure";
 import useMedia, { MOBILE } from "./useMedia";
@@ -50,6 +51,7 @@ function SectionMark() {
     <div ref={ref} className="ex-mark" aria-hidden="true">
       <motion.div
         className="ex-mark-sym"
+        style={{ aspectRatio: RATIO }}
         initial={reduce ? false : "hidden"}
         animate={state}
         variants={{

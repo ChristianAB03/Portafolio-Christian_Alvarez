@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
+import Gallery from "./Gallery";
+import Disclosure from "./Disclosure";
 import Monogram from "./Monogram";
 import { ProjectMeta, ProjectActions } from "./ProjectMeta";
 import { Arrow } from "./icons";
@@ -36,6 +38,15 @@ export default function CaseStudy({ project, index, origin, onClose, next, onNex
     setTarget({ top: r.top, left: r.left, width: r.width, height: r.height });
   }, [expanded]);
 
+  // Red de seguridad: si la animación de apertura no llega a completarse —una
+  // pestaña en segundo plano no ejecuta fotogramas—, el contenido aparece
+  // igualmente. Sin esto el visitante se queda mirando una ficha en blanco.
+  useEffect(() => {
+    if (expanded) return;
+    const id = setTimeout(() => setExpanded(true), 1000);
+    return () => clearTimeout(id);
+  }, [expanded]);
+
   // Diálogo: scroll del fondo bloqueado, Escape cierra y el foco no sale.
   useEffect(() => {
     document.body.style.overflow = "hidden";
@@ -66,7 +77,9 @@ export default function CaseStudy({ project, index, origin, onClose, next, onNex
   return (
     <motion.div
       ref={root}
-      className="cs2"
+      // Mismo fondo ambiental que Proyectos: al abrir la ficha desde la
+      // sección no debe aplanarse el plano de golpe.
+      className="cs2 bx-amb bx-amb--work"
       role="dialog"
       aria-modal="true"
       aria-labelledby="cs2-title"
@@ -98,10 +111,23 @@ export default function CaseStudy({ project, index, origin, onClose, next, onNex
           initial="out"
           animate={expanded ? "in" : "out"}
         >
-          <figure className="cs2-hero" ref={hero} style={{ visibility: expanded ? "visible" : "hidden" }}>
-            <img src={project.image} srcSet={srcSetOf(project.image)} sizes="100vw" alt={project.alt} style={{ objectPosition: project.crop }} />
-          </figure>
+          {/* Lo primero es el trabajo, no la ficha técnica: quien abre un
+              proyecto quiere verlo. Donde hay recorrido, él abre; donde aún
+              no lo hay, queda la banda de portada, que además es el destino
+              al que se expande la tarjeta al pulsarla. */}
+          {cs?.gallery?.length > 0 ? (
+            <div className="cs2-gal" style={{ visibility: expanded ? "visible" : "hidden" }}>
+              <Gallery items={cs.gallery} label={ui.caseStudy.walkthrough} stageRef={hero} />
+            </div>
+          ) : (
+            <figure className="cs2-hero" ref={hero} style={{ visibility: expanded ? "visible" : "hidden" }}>
+              <img src={project.image} srcSet={srcSetOf(project.image)} sizes="100vw" alt={project.alt} style={{ objectPosition: project.crop }} />
+            </figure>
+          )}
 
+          {/* Sin la frase de presentación: repetía lo que ya dicen el nombre,
+              el rol y el resumen de "qué construí". El sitio en vivo vive
+              aquí, a la vista, no al final ni dentro de un desplegable. */}
           <div className="cs2-head">
             <motion.div className="cs2-title-block" variants={rise} custom={0}>
               <p className="sw-n">
@@ -110,7 +136,6 @@ export default function CaseStudy({ project, index, origin, onClose, next, onNex
               </p>
               <h2 id="cs2-title" className="cs2-title">{project.name}</h2>
               <p className="cs2-disc">{project.discipline}</p>
-              <p className="cs2-lead">{project.description}</p>
               {project.note && <p className="sw-note">{project.note}</p>}
             </motion.div>
             <motion.aside className="cs2-side" variants={rise} custom={1}>
@@ -153,81 +178,93 @@ export default function CaseStudy({ project, index, origin, onClose, next, onNex
 }
 
 // Contenido del caso: solo se muestran las secciones que existen en los datos.
+// ============================================================
+//  Cuerpo del case study.
+//
+//  Orden: primero se ve, después se lee. El recorrido abre porque las
+//  capturas explican el alcance más rápido que cualquier párrafo; la
+//  historia viene detrás para dar el porqué.
+//
+//  Lo técnico va junto —stack y arquitectura eran dos bloques diciendo lo
+//  mismo desde dos ángulos— y el detalle fino (decisiones, interioridades y
+//  aprendizajes) se pliega: sigue entero, pero no obliga a recorrerlo a
+//  quien solo quiere saber qué es el proyecto.
+// ============================================================
+// ============================================================
+//  Cuerpo del caso: tres grupos, no ocho apartados.
+//
+//  Cada grupo enseña un resumen corto y guarda el detalle detrás de "ver
+//  más". Nada se pierde: se ordena por profundidad, para que se entienda el
+//  proyecto de un vistazo y se baje al detalle solo si interesa.
+// ============================================================
 function CaseBody({ cs }) {
   const l = useUI().caseStudy;
   if (!cs) return null;
-  const story = [cs.problem, cs.overview].filter(Boolean);
+
+  // El resumen de cada grupo sale de los datos que ya existían; si falta, lo
+  // asume la primera pieza del detalle en vez de inventarse uno.
+  const construido = [
+    cs.contribution && { t: l.built, v: cs.contribution },
+    cs.features && { t: l.features, v: cs.features },
+    cs.delivers && { t: l.delivers, v: cs.delivers },
+    cs.problem && { t: l.story, v: cs.problem },
+  ].filter(Boolean);
+
+  const tecnico = [
+    cs.architecture && { t: l.architecture, v: cs.architecture.nodes, flujo: true, nota: cs.architecture.note },
+    cs.technicalDecisions && { t: l.decisions, v: cs.technicalDecisions },
+    cs.modular && { t: l.underTheHood, v: cs.modular },
+  ].filter(Boolean);
+
+  const cierre = [cs.learnings && { t: l.learned, v: cs.learnings }].filter(Boolean);
+
+  const grupos = [
+    { k: l.built, resumen: cs.overview, fondo: construido },
+    { k: l.technical, stack: cs.tech, fondo: tecnico },
+    { k: l.result, resumen: cs.result, fondo: cierre },
+  ].filter((g) => g.resumen || g.stack || g.fondo.length);
+
   return (
     <div className="cs2-body">
-      {story.length > 0 && (
-        <Block title={l.story}>
-          {story.map((p) => <p className="cs2-p" key={p.slice(0, 24)}>{p}</p>)}
-        </Block>
-      )}
-      {cs.tech && (
-        <Block title={l.stack}>
-          <p className="cs2-stack">
-            {cs.tech.map((t, i) => (
-              <span key={t}>
-                {i > 0 && " · "}
-                <span className="cs2-nowrap">{t}</span>
-              </span>
-            ))}
-          </p>
-        </Block>
-      )}
-      {cs.architecture && (
-        <Block title={l.architecture}>
-          <ol className="cs2-flow">
-            {cs.architecture.nodes.map((node, i) => <li key={node + i}>{node}</li>)}
-          </ol>
-          {cs.architecture.note && <p className="cs2-note">{cs.architecture.note}</p>}
-        </Block>
-      )}
-      {(cs.features || cs.delivers) && (
-        <Block title={cs.features ? l.features : l.delivers}>
-          {cs.features && cs.delivers ? (
-            <div className="cs2-cols">
-              <List items={cs.features} />
-              <div>
-                <p className="cs2-sub">{l.delivers}</p>
-                <List items={cs.delivers} />
-              </div>
-            </div>
-          ) : (
-            <List items={cs.features || cs.delivers} />
-          )}
-        </Block>
-      )}
-      {cs.contribution && (
-        <Block title={l.built}>
-          <List items={cs.contribution} accent />
-        </Block>
-      )}
-      {cs.technicalDecisions && (
-        <Block title={l.decisions}>
-          {Array.isArray(cs.technicalDecisions) ? (
-            <List items={cs.technicalDecisions} />
-          ) : (
-            <p className="cs2-p">{cs.technicalDecisions}</p>
-          )}
-        </Block>
-      )}
-      {cs.modular && (
-        <Block title={l.underTheHood}>
-          <p className="cs2-p">{cs.modular}</p>
-        </Block>
-      )}
-      {cs.result && (
-        <Block title={l.result}>
-          <p className="cs2-p">{cs.result}</p>
-        </Block>
-      )}
-      {cs.learnings && (
-        <Block title={l.learned}>
-          <List items={cs.learnings} />
-        </Block>
-      )}
+      {grupos.map((g) => (
+        <section className="cs2-block" key={g.k}>
+          <h3 className="cs2-k">{g.k}</h3>
+          <div className="cs2-content">
+            {g.stack && (
+              <p className="cs2-stack">
+                {g.stack.map((t, i) => (
+                  <span key={t}>
+                    {i > 0 && " · "}
+                    <span className="cs2-nowrap">{t}</span>
+                  </span>
+                ))}
+              </p>
+            )}
+            {g.resumen && <p className="cs2-p">{g.resumen}</p>}
+            {g.fondo.length > 0 && (
+              <Disclosure name={g.k} className="cs2-more">
+                {g.fondo.map((f) => (
+                  <section className="cs2-fold" key={f.t}>
+                    <p className="cs2-sub">{f.t}</p>
+                    {f.flujo ? (
+                      <>
+                        <ol className="cs2-flow">
+                          {f.v.map((node, i) => <li key={node + i}>{node}</li>)}
+                        </ol>
+                        {f.nota && <p className="cs2-note">{f.nota}</p>}
+                      </>
+                    ) : Array.isArray(f.v) ? (
+                      <List items={f.v} />
+                    ) : (
+                      <p className="cs2-p">{f.v}</p>
+                    )}
+                  </section>
+                ))}
+              </Disclosure>
+            )}
+          </div>
+        </section>
+      ))}
     </div>
   );
 }
